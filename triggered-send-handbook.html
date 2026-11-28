@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SFMC Triggered Sends | M Pradeep</title>
+<style>
+/* Layout: sticky contents rail on the left, one reading column on the right; reference-manual feel with code as the visual centre. */
+:root{
+  --bg:#f5f7fb;--surface:#ffffff;--surface-2:#eaf0f8;--text:#152133;--muted:#55647a;--line:#d8e0eb;--line-strong:#8fa0b6;
+  --accent:#0a62c4;--accent-ink:#ffffff;--accent-soft:#e1eefc;
+  --code-bg:#0e1a2b;--code-text:#e5ecf6;--code-line:#22344f;
+  --c-kw:#7cc4ff;--c-str:#a6e3a1;--c-var:#ffd27d;--c-fn:#d7aaff;--c-cm:#8097b1;--c-num:#ff9f84;--c-tag:#ff8fa3;
+  --note:#0a62c4;--note-bg:#e4effc;--warn:#8a5200;--warn-bg:#fff1d6;--bad:#b0251d;--bad-bg:#fde9e7;--good:#1a6a3a;--good-bg:#e0f3e7;--fix:#6538b0;--fix-bg:#eee7fb;
+  --svg-node:#ffffff;--svg-node-line:#7f93ad;--svg-hi:#e1eefc;--svg-ok:#e0f3e7;--svg-bad:#fde9e7;--svg-band:#eef3fa;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-head:'Space Grotesk','Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1422;--surface:#111e30;--surface-2:#182a43;--text:#e3eaf4;--muted:#9bacc3;--line:#243752;--line-strong:#5a7192;
+  --accent:#62b3ff;--accent-ink:#06182c;--accent-soft:#12304f;
+  --code-bg:#070f1b;--code-line:#1b2d46;
+  --note:#6db8ff;--note-bg:#112b49;--warn:#ffc15a;--warn-bg:#3a2a0b;--bad:#ff8f86;--bad-bg:#3d1613;--good:#74d79b;--good-bg:#0f3321;--fix:#c3a3ff;--fix-bg:#2a1c48;
+  --svg-node:#142439;--svg-node-line:#5a7192;--svg-hi:#12304f;--svg-ok:#0f3321;--svg-bad:#3d1613;--svg-band:#0f1c2e;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1422;--surface:#111e30;--surface-2:#182a43;--text:#e3eaf4;--muted:#9bacc3;--line:#243752;--line-strong:#5a7192;
+  --accent:#62b3ff;--accent-ink:#06182c;--accent-soft:#12304f;
+  --code-bg:#070f1b;--code-line:#1b2d46;
+  --note:#6db8ff;--note-bg:#112b49;--warn:#ffc15a;--warn-bg:#3a2a0b;--bad:#ff8f86;--bad-bg:#3d1613;--good:#74d79b;--good-bg:#0f3321;--fix:#c3a3ff;--fix-bg:#2a1c48;
+  --svg-node:#142439;--svg-node-line:#5a7192;--svg-hi:#12304f;--svg-ok:#0f3321;--svg-bad:#3d1613;--svg-band:#0f1c2e;
+  color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{background:var(--bg);color:var(--text);font:400 15.5px/1.65 var(--font-body);padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:48px;padding-block:28px 80px}
+/* contents rail */
+.rail{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:6px;font-size:13.5px}
+.rail .brand{font:600 12px/1.3 var(--font-head);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.rail ol,.rail ul{list-style:none;margin:0;padding:0}
+.rail a{display:block;color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.4}
+.rail a:hover{color:var(--text)}
+.rail a.on{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.rail .l2 a{padding-left:22px;font-size:12.5px}
+.rail .l3 a{padding-left:34px;font-size:12px;opacity:.9}
+.rail .l1>a{font-weight:600;color:var(--text)}
+.rail .l1>a.on{color:var(--accent)}
+.mtoc{display:none;margin:0 0 20px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.mtoc summary{cursor:pointer;padding:12px 14px;font-weight:600}
+.mtoc .rail{position:static;max-height:60vh;padding:0 10px 12px}
+/* header */
+.top{padding:6px 0 26px;border-bottom:1px solid var(--line);margin-bottom:34px}
+.kicker{font:600 12px/1 var(--font-head);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:700 clamp(30px,4.4vw,46px)/1.1 var(--font-head);letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.lead{font-size:17.5px;color:var(--muted);max-width:62ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.meta b{color:var(--text);font-weight:600}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:22px}
+.glance div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px}
+.glance b{display:block;font:600 12px/1.2 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+/* type */
+section{margin:0 0 56px}
+h2{font:700 clamp(24px,3vw,31px)/1.2 var(--font-head);letter-spacing:-.015em;margin:0 0 6px;padding-top:6px;text-wrap:balance;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+h2 .n{font:600 13px/1 var(--font-mono);color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:5px 8px}
+h3{font:600 20px/1.3 var(--font-head);margin:36px 0 8px;text-wrap:balance}
+h4{font:600 15px/1.4 var(--font-body);margin:22px 0 6px}
+p{margin:0 0 14px;max-width:78ch}
+ul,ol{margin:0 0 16px;padding-left:22px;max-width:78ch}
+li{margin:4px 0}
+.src{font-size:12.5px;color:var(--muted);margin:0 0 18px}
+.src a{color:var(--muted)}
+code{font:500 .88em/1.4 var(--font-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+pre code{background:none;border:0;padding:0;font-size:inherit;overflow-wrap:normal}
+/* code blocks */
+.cb{position:relative;margin:14px 0 20px;border-radius:10px;background:var(--code-bg);border:1px solid var(--code-line);overflow:hidden}
+.cb .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 8px 7px 14px;border-bottom:1px solid var(--code-line);font:500 11.5px/1 var(--font-mono);color:#9db2cc;letter-spacing:.04em;text-transform:uppercase}
+.cb button{font:600 11.5px/1 var(--font-body);color:#cfe0f5;background:#1b2d46;border:1px solid #2c4468;border-radius:6px;padding:6px 10px;cursor:pointer}
+.cb button:hover{background:#25406a}
+.cb pre{margin:0;padding:14px 16px;overflow-x:auto;color:var(--code-text);font:400 13px/1.62 var(--font-mono);tab-size:2}
+.t-kw{color:var(--c-kw);font-weight:600}.t-str{color:var(--c-str)}.t-var{color:var(--c-var)}.t-fn{color:var(--c-fn)}.t-cm{color:var(--c-cm);font-style:italic}.t-num{color:var(--c-num)}.t-tag{color:var(--c-tag)}
+/* tables */
+.tw{overflow-x:auto;margin:14px 0 22px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:600 12px/1.3 var(--font-head);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+td p{margin:0 0 6px}
+.tag{display:inline-block;font:600 11px/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:4px 7px;white-space:nowrap}
+.tag.req{background:var(--accent);color:var(--accent-ink)}
+.tag.opt{border:1px solid var(--line-strong);color:var(--muted)}
+/* callouts */
+.co{margin:16px 0 20px;padding:12px 16px 12px 16px;border-radius:10px;border:1px solid transparent;max-width:80ch}
+.co>b:first-child{display:block;font:700 11.5px/1 var(--font-head);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.co p:last-child,.co ul:last-child{margin-bottom:0}
+.co.note{background:var(--note-bg);color:var(--text);border-color:color-mix(in srgb,var(--note) 35%,transparent)}.co.note>b:first-child{color:var(--note)}
+.co.warn{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}.co.warn>b:first-child{color:var(--warn)}
+.co.bad{background:var(--bad-bg);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}.co.bad>b:first-child{color:var(--bad)}
+.co.good{background:var(--good-bg);border-color:color-mix(in srgb,var(--good) 35%,transparent)}.co.good>b:first-child{color:var(--good)}
+.co.fix{background:var(--fix-bg);border-color:color-mix(in srgb,var(--fix) 35%,transparent)}.co.fix>b:first-child{color:var(--fix)}
+/* misc blocks */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:14px 0 20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h4{margin:0 0 6px}
+.card p,.card ul{margin-bottom:0;font-size:14px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0 20px;max-width:none}
+.steps>li{counter-increment:s;position:relative;padding:2px 0 14px 46px;margin:0;border-left:0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 13px/30px var(--font-head);text-align:center}
+.steps>li::after{content:"";position:absolute;left:14px;top:34px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li>b{display:block;margin-bottom:2px}
+details.lb{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:10px 0}
+details.lb>summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details.lb>summary::before{content:"+";font:600 16px/1 var(--font-mono);color:var(--accent);width:16px}
+details.lb[open]>summary::before{content:"\2212"}
+details.lb>summary::-webkit-details-marker{display:none}
+details.lb .tw{margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+.diagram{margin:16px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow-x:auto;padding:10px}
+.diagram svg{display:block;min-width:680px;width:100%;height:auto;font-family:var(--font-body)}
+.diagram text{fill:var(--text)}
+.diagram .mono{font-family:var(--font-mono)}
+.diagram .sub{fill:var(--muted)}
+.diagram .nd{fill:var(--svg-node);stroke:var(--svg-node-line);stroke-width:1.4}
+.diagram .hi{fill:var(--svg-hi);stroke:var(--accent)}
+.diagram .ok{fill:var(--svg-ok);stroke:var(--good)}
+.diagram .er{fill:var(--svg-bad);stroke:var(--bad)}
+.diagram .band{fill:var(--svg-band);stroke:var(--line)}
+.diagram .arr{fill:none;stroke:var(--line-strong);stroke-width:1.8}
+.diagram .arr.dash{stroke-dasharray:6 5}
+.diagram .cont{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:7 5}
+.diagram .lab{font-size:12px;font-weight:600}
+.diagram .t-b{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:0 0 18px}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--svg-node-line);background:var(--svg-node)}
+.legend .l-arr::before{border:0;border-top:2px solid var(--line-strong);border-radius:0;height:0;vertical-align:3px;background:none}
+.legend .l-cont::before{border:1.5px dashed var(--accent);background:none}
+.legend .l-hi::before{border-color:var(--accent);background:var(--svg-hi)}
+.legend .l-ok::before{border-color:var(--good);background:var(--svg-ok)}
+.legend .l-er::before{border-color:var(--bad);background:var(--svg-bad)}
+footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:13px}
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .shell>.rail{display:none}
+  .mtoc{display:block}
+}
+@media (max-width:520px){body{font-size:15px}.cb pre{font-size:12px}h3{font-size:18px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+body{margin:0}
+.backbar{max-width:1240px;margin:0 auto;padding:16px 0 0}
+.backbar a{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--font-body);color:var(--muted);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 14px}
+.backbar a:hover{color:var(--accent);border-color:var(--accent)}
+</style>
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="backbar"><a href="index.html#documentation">&larr; Back to portfolio</a></div>
+<div class="shell"><nav class="rail" aria-label="Contents"><p class="brand">Contents</p><ul><li class="l1"><a href="#fundamentals">1  Triggered Send fundamentals</a></li><li class="l2"><a href="#what">What is a Triggered Send?</a></li><li class="l2"><a href="#why">Why and when to use it</a></li><li class="l2"><a href="#usecases">Real-world use cases</a></li><li class="l2"><a href="#architecture">Architecture: how it works</a></li><li class="l2"><a href="#compare">Triggered Sends compared with other send methods</a></li><li class="l1"><a href="#concepts">2  SOAP API and AMPscript concepts</a></li><li class="l2"><a href="#soap">What is the SOAP API and how does it work with SFMC?</a></li><li class="l2"><a href="#objects">Objects, properties, attributes and arrays</a></li><li class="l2"><a href="#props-vs-arrays">Object properties versus array properties</a></li><li class="l2"><a href="#functions">Function reference</a></li><li class="l3"><a href="#fn-createobject">CreateObject()</a></li><li class="l3"><a href="#fn-setobjectproperty">SetObjectProperty()</a></li><li class="l3"><a href="#fn-addobjectarrayitem">AddObjectArrayItem()</a></li><li class="l3"><a href="#fn-invokecreate">InvokeCreate()</a></li><li class="l3"><a href="#fn-invokeupdate">InvokeUpdate()</a></li><li class="l3"><a href="#fn-invokeperform">InvokePerform() (where relevant)</a></li><li class="l3"><a href="#fn-others">Other functions used in the example</a></li><li class="l3"><a href="#fn-raiseerror">RaiseError() in detail</a></li><li class="l2"><a href="#lifecycle">Object lifecycle and persistence</a></li><li class="l2"><a href="#compare-objects">Key differences</a></li><li class="l1"><a href="#config">3  Triggered Send configuration</a></li><li class="l2"><a href="#cfg-summary">Mandatory and optional settings</a></li><li class="l2"><a href="#cfg-steps">Step by step</a></li><li class="l2"><a href="#cfg-sendopts">Send options worth knowing</a></li><li class="l2"><a href="#extkey">External Key and Customer Key</a></li><li class="l2"><a href="#activate">Activating and changing a definition</a></li><li class="l2"><a href="#verify">Verification checklist</a></li><li class="l1"><a href="#code">4  Complete AMPscript code using the SOAP API</a></li><li class="l2"><a href="#sample-values">Sample values used</a></li><li class="l2"><a href="#code-full">The code</a></li><li class="l2"><a href="#code-form">The page around it</a></li><li class="l2"><a href="#code-walk">Section by section, line by line</a></li><li class="l2"><a href="#code-variants">Optional additions</a></li><li class="l1"><a href="#troubleshooting">5  Errors and troubleshooting</a></li><li class="l2"><a href="#ts-issues">Common problems</a></li><li class="l2"><a href="#ts-notdelivered">Accepted but not delivered: checklist</a></li><li class="l1"><a href="#rest">6  REST API (additional)</a></li><li class="l2"><a href="#rest-auth">OAuth authentication</a></li><li class="l2"><a href="#rest-endpoint">Endpoint, headers and body</a></li><li class="l2"><a href="#rest-response">API responses</a></li><li class="l2"><a href="#rest-sync">Synchronous and asynchronous requests</a></li><li class="l2"><a href="#rest-vs-soap">SOAP API compared with REST API</a></li><li class="l1"><a href="#diagrams">7  Diagrams and execution flow</a></li><li class="l2"><a href="#diag-hierarchy">Diagram 1: Object hierarchy</a></li><li class="l2"><a href="#diag-flow">Diagram 2: Complete execution flow</a></li><li class="l1"><a href="#references">8  Salesforce references</a></li></ul></nav><main><details class="mtoc"><summary>Contents</summary><nav class="rail" aria-label="Contents"><p class="brand">Contents</p><ul><li class="l1"><a href="#fundamentals">1  Triggered Send fundamentals</a></li><li class="l2"><a href="#what">What is a Triggered Send?</a></li><li class="l2"><a href="#why">Why and when to use it</a></li><li class="l2"><a href="#usecases">Real-world use cases</a></li><li class="l2"><a href="#architecture">Architecture: how it works</a></li><li class="l2"><a href="#compare">Triggered Sends compared with other send methods</a></li><li class="l1"><a href="#concepts">2  SOAP API and AMPscript concepts</a></li><li class="l2"><a href="#soap">What is the SOAP API and how does it work with SFMC?</a></li><li class="l2"><a href="#objects">Objects, properties, attributes and arrays</a></li><li class="l2"><a href="#props-vs-arrays">Object properties versus array properties</a></li><li class="l2"><a href="#functions">Function reference</a></li><li class="l3"><a href="#fn-createobject">CreateObject()</a></li><li class="l3"><a href="#fn-setobjectproperty">SetObjectProperty()</a></li><li class="l3"><a href="#fn-addobjectarrayitem">AddObjectArrayItem()</a></li><li class="l3"><a href="#fn-invokecreate">InvokeCreate()</a></li><li class="l3"><a href="#fn-invokeupdate">InvokeUpdate()</a></li><li class="l3"><a href="#fn-invokeperform">InvokePerform() (where relevant)</a></li><li class="l3"><a href="#fn-others">Other functions used in the example</a></li><li class="l3"><a href="#fn-raiseerror">RaiseError() in detail</a></li><li class="l2"><a href="#lifecycle">Object lifecycle and persistence</a></li><li class="l2"><a href="#compare-objects">Key differences</a></li><li class="l1"><a href="#config">3  Triggered Send configuration</a></li><li class="l2"><a href="#cfg-summary">Mandatory and optional settings</a></li><li class="l2"><a href="#cfg-steps">Step by step</a></li><li class="l2"><a href="#cfg-sendopts">Send options worth knowing</a></li><li class="l2"><a href="#extkey">External Key and Customer Key</a></li><li class="l2"><a href="#activate">Activating and changing a definition</a></li><li class="l2"><a href="#verify">Verification checklist</a></li><li class="l1"><a href="#code">4  Complete AMPscript code using the SOAP API</a></li><li class="l2"><a href="#sample-values">Sample values used</a></li><li class="l2"><a href="#code-full">The code</a></li><li class="l2"><a href="#code-form">The page around it</a></li><li class="l2"><a href="#code-walk">Section by section, line by line</a></li><li class="l2"><a href="#code-variants">Optional additions</a></li><li class="l1"><a href="#troubleshooting">5  Errors and troubleshooting</a></li><li class="l2"><a href="#ts-issues">Common problems</a></li><li class="l2"><a href="#ts-notdelivered">Accepted but not delivered: checklist</a></li><li class="l1"><a href="#rest">6  REST API (additional)</a></li><li class="l2"><a href="#rest-auth">OAuth authentication</a></li><li class="l2"><a href="#rest-endpoint">Endpoint, headers and body</a></li><li class="l2"><a href="#rest-response">API responses</a></li><li class="l2"><a href="#rest-sync">Synchronous and asynchronous requests</a></li><li class="l2"><a href="#rest-vs-soap">SOAP API compared with REST API</a></li><li class="l1"><a href="#diagrams">7  Diagrams and execution flow</a></li><li class="l2"><a href="#diag-hierarchy">Diagram 1: Object hierarchy</a></li><li class="l2"><a href="#diag-flow">Diagram 2: Complete execution flow</a></li><li class="l1"><a href="#references">8  Salesforce references</a></li></ul></nav></details><header class="top">
+  <p class="kicker">Salesforce Marketing Cloud Engagement</p>
+  <h1>Triggered Sends with AMPscript and the SOAP API</h1>
+  <p class="lead">A learning and reference handbook: what a Triggered Send is, how the SOAP objects fit together, how to configure it, a complete working AMPscript example, troubleshooting, and the REST alternative.</p>
+  <ul class="meta">
+    <li><b>Primary focus:</b> AMPscript + SOAP API</li>
+    <li><b>Also covered:</b> REST API</li>
+    <li><b>Checked against:</b> Salesforce developer and help documentation, November 2026</li>
+  </ul>
+  <div class="glance">
+    <div><b>You need</b>An email in Content Builder, a Send Classification and a running Triggered Send Definition with an External Key.</div>
+    <div><b>You send</b>One <code>TriggeredSend</code> object holding a definition reference and a Subscribers array.</div>
+    <div><b>You check</b>The return value of <code>InvokeCreate()</code> plus its status message and error code.</div>
+    <div><b>Remember</b>"OK" means the request was accepted. It does not mean the email was delivered.</div>
+  </div>
+</header>
+
+<div class="co bad"><b>Disclaimer</b><p>This document is shared <b>for reference and learning purposes only</b>. It is not an approved, endorsed or client-consented implementation. All names, data, keys, scenarios and examples are illustrative samples, and any resemblance to any other person, organization, project or work is purely coincidental.</p></div>
+
+
+<section>
+  <h2 id="fundamentals"><span class="n">1</span>Triggered Send fundamentals</h2>
+
+  <h3 id="what">What is a Triggered Send?</h3>
+  <p>A Triggered Send is an email sent to one subscriber because that subscriber (or a system acting for them) did something: submitted a form, placed an order, requested a password reset. Salesforce describes it as a message sent to an individual subscriber in response to a subscriber action.</p>
+  <p>You do not choose an audience and a send time as you do for a newsletter. Instead you prepare the email and its sending rules once, in a <b>Triggered Send Definition</b> (shown as a <i>Triggered Email interaction</i> in Email Studio). Later, any system that knows the definition's <b>External Key</b> can call an API, pass the recipient's details, and Marketing Cloud sends the email.</p>
+  <p class="src">Source: <a href="https://help.salesforce.com/s/articleView?id=mktg.mc_es_triggered_emails.htm&language=en_US&type=5">Triggered Emails in Email Studio</a> · <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/triggered_email_scenario_guide_for_developers.html">Triggered Email scenario guide for developers</a></p>
+
+  <h3 id="why">Why and when to use it</h3>
+  <div class="cols">
+    <div class="card"><h4>Use it when</h4><ul>
+      <li>An external event decides who gets the email and when.</li>
+      <li>The email goes to one person at a time.</li>
+      <li>The content depends on values you pass at send time.</li>
+      <li>A website, CloudPage, app or integration starts the send.</li></ul></div>
+    <div class="card"><h4>Choose something else when</h4><ul>
+      <li>You are mailing a preselected audience on a schedule (use Email Studio sends or Automation Studio).</li>
+      <li>The message is multi-step and depends on later behaviour (use Journey Builder).</li>
+      <li>The message is time-critical and one-to-one, such as a password reset (consider the Transactional Messaging API).</li></ul></div>
+  </div>
+
+  <h3 id="usecases">Real-world use cases</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Use case</th><th>Trigger</th><th>Typical attributes passed</th></tr></thead>
+    <tbody>
+      <tr><td>Webinar or event registration confirmation</td><td>Form submitted on a CloudPage</td><td>First name, specialty, organisation</td></tr>
+      <tr><td>Double opt-in email</td><td>Sign-up form submitted</td><td>Confirmation link token</td></tr>
+      <tr><td>Order or booking confirmation</td><td>Order created in the commerce system</td><td>Order number, items, total</td></tr>
+      <tr><td>Appointment reminder</td><td>Scheduler job runs</td><td>Date, time, location</td></tr>
+      <tr><td>Abandoned cart message</td><td>External system applies a rule, then calls the API</td><td>Cart items, return link</td></tr>
+      <tr><td>Internal lead alert</td><td>High-value form submission</td><td>Lead name, company, interest</td></tr>
+    </tbody></table></div>
+
+  <h3 id="architecture">Architecture: how it works</h3>
+  <p>Every Triggered Send has the same shape, whichever API starts it.</p>
+  <ol class="steps">
+    <li><b>An event happens.</b>A visitor submits a form, or another system detects something.</li>
+    <li><b>Your code calls the API.</b>It names the definition by External Key and supplies the subscriber's email address, subscriber key and attributes. In this handbook that code is AMPscript on a CloudPage using the SOAP functions.</li>
+    <li><b>Marketing Cloud validates the request.</b>It looks for the definition, checks that it is running, and checks the subscriber data.</li>
+    <li><b>The email is built and queued.</b>The email in the definition is rendered for that subscriber, using the attributes you passed, and queued according to the definition's priority.</li>
+    <li><b>The email is sent and tracked.</b>Marketing Cloud hands it to the recipient's mailbox provider and records sends, bounces, opens and clicks.</li>
+  </ol>
+  <p>The definition ties together these parts:</p>
+  <div class="tw"><table>
+    <thead><tr><th>Part</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>Email (Content Builder)</td><td>The message that is sent. Can use personalization strings, AMPscript and dynamic content.</td></tr>
+      <tr><td>Send Classification</td><td>Reusable sending parameters: sender profile, delivery profile and the commercial or transactional classification.</td></tr>
+      <tr><td>Triggered Send Definition</td><td>The interaction that ties the email and classification to an External Key. It must be started (Running) before it can send.</td></tr>
+      <tr><td>List or Triggered Send Data Extension</td><td>Optional destinations where subscribers and trigger data are stored.</td></tr>
+      <tr><td>Send options</td><td>Priority, link tracking, multipart MIME, CC/BCC, suppression and exclusion rules, send logging.</td></tr>
+    </tbody></table></div>
+  <div class="co note"><b>Priority</b><p>If message priority is enabled for your account, High sends immediately, Medium queues for up to about 3 minutes by default, and Low queues for about 5 minutes. Priority settings must be enabled by your Salesforce account executive.</p></div>
+  <div class="co warn"><b>Limit</b><p>An account can create up to 500 email Triggered Send Definitions (plus email transactional send definitions) per business unit in a 7-day period. This limit does not apply to the triggered send definitions that Journey Builder email activities create.</p></div>
+
+  <h3 id="compare">Triggered Sends compared with other send methods</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Who or what starts it</th><th>Audience</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td><b>Triggered Send</b> (Email Studio)</td><td>An API call that quotes the definition's External Key (SOAP, <code>messageDefinitionSends</code> REST, or AMPscript)</td><td>One subscriber per call</td><td>Integration-based, event-driven emails that can be commercial or transactional</td></tr>
+      <tr><td><b>Journey Builder triggered send</b></td><td>The journey: an entry event, a decision or a wait ending</td><td>Contacts moving through a journey</td><td>Multi-step, behaviour-based programmes. Adding an email activity creates a triggered send definition automatically</td></tr>
+      <tr><td><b>Audience-driven send</b> (Email Studio, Automation Studio, Journey Builder single send)</td><td>A marketer or a schedule</td><td>A list, data extension or segment chosen in advance</td><td>Newsletters and promotions where you control audience and timing</td></tr>
+      <tr><td><b>Transactional Messaging API</b></td><td>A REST call to a transactional send definition</td><td>One recipient</td><td>Immediate one-to-one messages such as password resets</td></tr>
+      <tr><td><b>Behavioural triggered send</b></td><td>An external system applies rules (for example "cart idle for a day") then calls an API</td><td>One subscriber per call</td><td>Abandoned cart and similar behaviour-based emails</td></tr>
+    </tbody></table></div>
+  <p class="src">Source: <a href="https://trailhead.salesforce.com/content/learn/modules/marketing-cloud-send-methods-quick-look/choose-your-send-method">Trailhead: Choose Your Send Method</a></p>
+</section>
+
+<section>
+  <h2 id="concepts"><span class="n">2</span>SOAP API and AMPscript concepts</h2>
+
+  <h3 id="soap">What is the SOAP API and how does it work with SFMC?</h3>
+  <p>The SOAP API is Marketing Cloud's long-standing programming interface. You send an XML request over HTTPS to a tenant-specific endpoint (<code>https://YOUR_SUBDOMAIN.soap.marketingcloudapis.com/Service.asmx</code>) and name an <b>operation</b> (Create, Retrieve, Update, Delete, Perform, Execute) and an <b>object</b> (Subscriber, TriggeredSend, DataExtension and many more). Salesforce describes SOAP as the preferred integration method for triggered emails.</p>
+  <p><b>AMPscript hides the XML.</b> The API functions (<code>CreateObject</code>, <code>SetObjectProperty</code>, <code>AddObjectArrayItem</code>, <code>Invoke…</code>) build and send the same SOAP request for you from inside a CloudPage, landing page or email. You do not write XML and you do not manage access tokens, because the code already runs inside Marketing Cloud.</p>
+  <div class="tw"><table>
+    <thead><tr><th>AMPscript function</th><th>SOAP operation</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>InvokeCreate()</code></td><td>Create</td><td>Creates the object, or for <code>TriggeredSend</code>, fires the send</td></tr>
+      <tr><td><code>InvokeUpdate()</code></td><td>Update</td><td>Changes an existing object, for example starting a definition</td></tr>
+      <tr><td><code>InvokeDelete()</code></td><td>Delete</td><td>Deletes an object</td></tr>
+      <tr><td><code>InvokePerform()</code></td><td>Perform</td><td>Runs an action on an object</td></tr>
+      <tr><td><code>InvokeRetrieve()</code></td><td>Retrieve</td><td>Reads objects</td></tr>
+      <tr><td><code>InvokeExecute()</code></td><td>Execute</td><td>Runs an Execute operation on an object</td></tr>
+    </tbody></table></div>
+  <p>This is the XML that the AMPscript in this handbook corresponds to. You never write it in AMPscript, but it shows exactly what the objects mean.</p>
+  <div class="cb"><div class="bar"><span>XML</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-tag">&lt;s:Envelope</span> <span class="t-fn">xmlns:s</span>=<span class="t-str">"http://www.w3.org/2003/05/soap-envelope"</span>
+            <span class="t-fn">xmlns:a</span>=<span class="t-str">"http://schemas.xmlsoap.org/ws/2004/08/addressing"</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;s:Header</span><span class="t-tag">&gt;</span>
+    <span class="t-tag">&lt;a:Action</span> <span class="t-fn">s:mustUnderstand</span>=<span class="t-str">"1"</span><span class="t-tag">&gt;</span>Create<span class="t-tag">&lt;/a:Action</span><span class="t-tag">&gt;</span>
+    <span class="t-tag">&lt;a:To</span> <span class="t-fn">s:mustUnderstand</span>=<span class="t-str">"1"</span><span class="t-tag">&gt;</span>https://YOUR_SUBDOMAIN.soap.marketingcloudapis.com/Service.asmx<span class="t-tag">&lt;/a:To</span><span class="t-tag">&gt;</span>
+    <span class="t-tag">&lt;fueloauth</span> <span class="t-fn">xmlns</span>=<span class="t-str">"http://exacttarget.com"</span><span class="t-tag">&gt;</span>YOUR_ACCESS_TOKEN<span class="t-tag">&lt;/fueloauth</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;/s:Header</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;s:Body</span> <span class="t-fn">xmlns:xsi</span>=<span class="t-str">"http://www.w3.org/2001/XMLSchema-instance"</span><span class="t-tag">&gt;</span>
+    <span class="t-tag">&lt;CreateRequest</span> <span class="t-fn">xmlns</span>=<span class="t-str">"http://exacttarget.com/wsdl/partnerAPI"</span><span class="t-tag">&gt;</span>
+      <span class="t-tag">&lt;Objects</span> <span class="t-fn">xsi:type</span>=<span class="t-str">"TriggeredSend"</span><span class="t-tag">&gt;</span>
+        <span class="t-tag">&lt;TriggeredSendDefinition</span><span class="t-tag">&gt;</span>
+          <span class="t-tag">&lt;CustomerKey</span><span class="t-tag">&gt;</span>TSD_HCP_Webinar_Confirm<span class="t-tag">&lt;/CustomerKey</span><span class="t-tag">&gt;</span>
+        <span class="t-tag">&lt;/TriggeredSendDefinition</span><span class="t-tag">&gt;</span>
+        <span class="t-tag">&lt;Subscribers</span><span class="t-tag">&gt;</span>
+          <span class="t-tag">&lt;EmailAddress</span><span class="t-tag">&gt;</span>meera.kulkarni@example.com<span class="t-tag">&lt;/EmailAddress</span><span class="t-tag">&gt;</span>
+          <span class="t-tag">&lt;SubscriberKey</span><span class="t-tag">&gt;</span>meera.kulkarni@example.com<span class="t-tag">&lt;/SubscriberKey</span><span class="t-tag">&gt;</span>
+          <span class="t-tag">&lt;Attributes</span><span class="t-tag">&gt;</span>
+            <span class="t-tag">&lt;Name</span><span class="t-tag">&gt;</span>Recipient_FirstName<span class="t-tag">&lt;/Name</span><span class="t-tag">&gt;</span>
+            <span class="t-tag">&lt;Value</span><span class="t-tag">&gt;</span>Meera<span class="t-tag">&lt;/Value</span><span class="t-tag">&gt;</span>
+          <span class="t-tag">&lt;/Attributes</span><span class="t-tag">&gt;</span>
+          <span class="t-tag">&lt;Attributes</span><span class="t-tag">&gt;</span>
+            <span class="t-tag">&lt;Name</span><span class="t-tag">&gt;</span>Hospital_Name<span class="t-tag">&lt;/Name</span><span class="t-tag">&gt;</span>
+            <span class="t-tag">&lt;Value</span><span class="t-tag">&gt;</span>Lakeside General Hospital<span class="t-tag">&lt;/Value</span><span class="t-tag">&gt;</span>
+          <span class="t-tag">&lt;/Attributes</span><span class="t-tag">&gt;</span>
+        <span class="t-tag">&lt;/Subscribers</span><span class="t-tag">&gt;</span>
+      <span class="t-tag">&lt;/Objects</span><span class="t-tag">&gt;</span>
+    <span class="t-tag">&lt;/CreateRequest</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;/s:Body</span><span class="t-tag">&gt;</span>
+<span class="t-tag">&lt;/s:Envelope</span><span class="t-tag">&gt;</span></code></pre></div>
+  <p class="src">Source: <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud-ampscript/references/mc-ampscript-api/mc-ampscript-reference-api.html">AMPscript API functions</a> · <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/creating_a_triggered_email_campaign_workflow">Triggered email workflow (SOAP)</a></p>
+
+  <h3 id="objects">Objects, properties, attributes and arrays</h3>
+  <p>Four vocabulary words cover everything in this implementation.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Term</th><th>Meaning</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Object</b></td><td>A typed container for data, created with <code>CreateObject("Name")</code>. The name is fixed by the API.</td><td><code>TriggeredSend</code>, <code>Subscriber</code></td></tr>
+      <tr><td><b>Property</b></td><td>A named slot on an object that holds one value or one nested object. Set with <code>SetObjectProperty</code>.</td><td><code>EmailAddress</code>, <code>CustomerKey</code>, <code>TriggeredSendDefinition</code></td></tr>
+      <tr><td><b>Array property</b></td><td>A named slot that holds a list of objects. Filled with <code>AddObjectArrayItem</code>.</td><td><code>Attributes</code>, <code>Subscribers</code></td></tr>
+      <tr><td><b>Attribute</b></td><td>A name and value pair that carries one piece of personalization data for a subscriber. It is also the name of an object type.</td><td>Name <code>Medical_Specialty</code>, Value <code>Cardiology</code></td></tr>
+    </tbody></table></div>
+
+  <h4>The four objects used in a Triggered Send</h4>
+  <div class="tw"><table>
+    <thead><tr><th>Object</th><th>Properties we set</th><th>Array properties we fill</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>TriggeredSend</code></td><td><code>TriggeredSendDefinition</code></td><td><code>Subscribers</code></td><td>The request itself: which definition to use and who to send to.</td></tr>
+      <tr><td><code>TriggeredSendDefinition</code></td><td><code>CustomerKey</code></td><td>none</td><td>Identifies the pre-configured definition by External Key.</td></tr>
+      <tr><td><code>Subscriber</code></td><td><code>EmailAddress</code>, <code>SubscriberKey</code></td><td><code>Attributes</code></td><td>The recipient.</td></tr>
+      <tr><td><code>Attribute</code></td><td><code>Name</code>, <code>Value</code></td><td>none</td><td>One personalization value for that recipient.</td></tr>
+    </tbody></table></div>
+  <p>The <code>TriggeredSend</code> object also has other properties (<code>CorrelationID</code>, <code>CustomerKey</code>, its own <code>Attributes</code> array and more) that this implementation does not need. The <code>TriggeredSendDefinition</code> object has many more properties too, such as <code>Email</code>, <code>SendClassification</code>, <code>TriggeredSendStatus</code> and <code>SendSourceDataExtension</code>, which matter when you create or update a definition through the API rather than the UI.</p>
+  <p class="src">Source: <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/triggeredsend.html">TriggeredSend</a> · <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/triggeredsenddefinition.html">TriggeredSendDefinition</a> · <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/subscriber.html">Subscriber</a></p>
+
+  <h3 id="props-vs-arrays">Object properties versus array properties</h3>
+  <div class="cols">
+    <div class="card"><h4>Object property</h4><p>Holds <b>one</b> value or <b>one</b> object. Setting it twice replaces the first value.</p><p><code>SetObjectProperty(@ts, "TriggeredSendDefinition", @def)</code></p></div>
+    <div class="card"><h4>Array property</h4><p>Holds a <b>list</b> of objects. Every call adds one more item; nothing is replaced.</p><p><code>AddObjectArrayItem(@sub, "Attributes", @attr)</code></p></div>
+  </div>
+  <div class="co bad"><b>Common mistake</b><p>Using <code>SetObjectProperty</code> on an array property, or <code>AddObjectArrayItem</code> on a single-value property, or mistyping the plural. The object type is <code>Attribute</code> (singular) but the array property on the Subscriber is <code>Attributes</code> (plural). The array property on <code>TriggeredSend</code> is <code>Subscribers</code>.</p></div>
+
+  <h3 id="functions">Function reference</h3>
+  <p class="src">All AMPscript API functions are available in Marketing Cloud Engagement. Each section lists syntax, parameters, return value and an example.</p>
+
+  <h4 id="fn-createobject"><code>CreateObject()</code></h4>
+  <p><b>Purpose:</b> creates an empty API object of the named type, held in memory for the current AMPscript run.</p>
+  <p><b>Syntax:</b> <code>CreateObject(apiObjectName)</code></p>
+  <div class="tw"><table><thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead><tbody>
+    <tr><td><code>apiObjectName</code></td><td>String</td><td>The exact API object name, such as <code>"TriggeredSend"</code>, <code>"Subscriber"</code> or <code>"Attribute"</code>.</td></tr></tbody></table></div>
+  <p><b>Returns:</b> the new object, which you store in a variable.</p>
+  <div class="cb"><div class="bar"><span>AMPscript</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-kw">%%[</span>
+<span class="t-kw">VAR</span> <span class="t-var">@sub</span>
+<span class="t-kw">SET</span> <span class="t-var">@sub</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Subscriber"</span>)      <span class="t-cm">/* empty Subscriber object, in memory only */</span>
+<span class="t-kw">]%%</span></code></pre></div>
+  <p class="src"><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud-ampscript/references/mc-ampscript-api/mc-ampscript-reference-api-create-object.html">CreateObject reference</a></p>
+
+  <h4 id="fn-setobjectproperty"><code>SetObjectProperty()</code></h4>
+  <p><b>Purpose:</b> assigns a value (or a nested object) to a single property of an object you created.</p>
+  <p><b>Syntax:</b> <code>SetObjectProperty(apiObject, propertyName, propertyValue)</code></p>
+  <div class="tw"><table><thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead><tbody>
+    <tr><td><code>apiObject</code></td><td>API object</td><td>The object you created with <code>CreateObject()</code>.</td></tr>
+    <tr><td><code>propertyName</code></td><td>String</td><td>The API property name, for example <code>"EmailAddress"</code>.</td></tr>
+    <tr><td><code>propertyValue</code></td><td>String or object</td><td>The value to assign. For <code>TriggeredSendDefinition</code> on a <code>TriggeredSend</code> it is the definition object.</td></tr></tbody></table></div>
+  <p><b>Returns:</b> nothing documented. Call it as a statement.</p>
+  <div class="cb"><div class="bar"><span>AMPscript</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-kw">%%[</span>
+<span class="t-kw">VAR</span> <span class="t-var">@sub</span>
+<span class="t-kw">SET</span> <span class="t-var">@sub</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Subscriber"</span>)
+<span class="t-fn">SetObjectProperty</span>(<span class="t-var">@sub</span>, <span class="t-str">"EmailAddress"</span>, <span class="t-str">"rohan.iyer@example.com"</span>)
+<span class="t-fn">SetObjectProperty</span>(<span class="t-var">@sub</span>, <span class="t-str">"SubscriberKey"</span>, <span class="t-str">"RI-20417"</span>)
+<span class="t-kw">]%%</span></code></pre></div>
+  <p class="src"><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud-ampscript/references/mc-ampscript-api/mc-ampscript-reference-api-set-object-property.html">SetObjectProperty reference</a></p>
+
+  <h4 id="fn-addobjectarrayitem"><code>AddObjectArrayItem()</code></h4>
+  <p><b>Purpose:</b> appends an object to an array property of another object.</p>
+  <p><b>Syntax:</b> <code>AddObjectArrayItem(apiObject, arrayPropertyName, itemToAdd)</code></p>
+  <div class="tw"><table><thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead><tbody>
+    <tr><td><code>apiObject</code></td><td>API object</td><td>The parent object that owns the array.</td></tr>
+    <tr><td><code>arrayPropertyName</code></td><td>String</td><td>The array property name: <code>"Attributes"</code> on a Subscriber, <code>"Subscribers"</code> on a TriggeredSend.</td></tr>
+    <tr><td><code>itemToAdd</code></td><td>API object</td><td>The finished child object to append.</td></tr></tbody></table></div>
+  <div class="cb"><div class="bar"><span>AMPscript</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-kw">%%[</span>
+<span class="t-kw">VAR</span> <span class="t-var">@sub</span>, <span class="t-var">@attr</span>
+<span class="t-kw">SET</span> <span class="t-var">@sub</span>  = <span class="t-fn">CreateObject</span>(<span class="t-str">"Subscriber"</span>)
+<span class="t-kw">SET</span> <span class="t-var">@attr</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Attribute"</span>)
+<span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attr</span>, <span class="t-str">"Name"</span>, <span class="t-str">"Medical_Specialty"</span>)
+<span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attr</span>, <span class="t-str">"Value"</span>, <span class="t-str">"Neurology"</span>)
+<span class="t-fn">AddObjectArrayItem</span>(<span class="t-var">@sub</span>, <span class="t-str">"Attributes"</span>, <span class="t-var">@attr</span>)   <span class="t-cm">/* Attributes is an array property */</span>
+<span class="t-kw">]%%</span></code></pre></div>
+  <p class="src"><a href="https://developer.salesforce.com/docs/atlas.en-us.mc-programmatic-content.meta/mc-programmatic-content/addobjectarrayitem.htm">AddObjectArrayItem reference</a></p>
+
+  <h4 id="fn-invokecreate"><code>InvokeCreate()</code></h4>
+  <p><b>Purpose:</b> runs the SOAP <i>Create</i> operation on the object. For a <code>TriggeredSend</code>, this is the call that fires the send.</p>
+  <p><b>Syntax:</b> <code>InvokeCreate(apiObject, statusMessageVar, errorCodeVar)</code> (an optional fourth parameter accepts create options, which a Triggered Send does not need)</p>
+  <div class="tw"><table><thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead><tbody>
+    <tr><td><code>apiObject</code></td><td>API object</td><td>The fully assembled object, here the <code>TriggeredSend</code>.</td></tr>
+    <tr><td><code>statusMessageVar</code></td><td>Variable</td><td>Receives the status message returned by Marketing Cloud.</td></tr>
+    <tr><td><code>errorCodeVar</code></td><td>Variable</td><td>Receives the error code if the call fails.</td></tr></tbody></table></div>
+  <p><b>Returns:</b> the overall status as text. <code>"OK"</code> means the request was accepted.</p>
+  <div class="cb"><div class="bar"><span>AMPscript</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-kw">%%[</span>
+<span class="t-kw">VAR</span> <span class="t-var">@result</span>, <span class="t-var">@msg</span>, <span class="t-var">@code</span>
+<span class="t-kw">SET</span> <span class="t-var">@result</span> = <span class="t-fn">InvokeCreate</span>(<span class="t-var">@tsRequest</span>, <span class="t-var">@msg</span>, <span class="t-var">@code</span>)
+<span class="t-cm">/* @result  : overall status text, "OK" when the request was accepted
+   @msg     : status message returned by Marketing Cloud
+   @code    : error code, populated when the call fails */</span>
+<span class="t-kw">]%%</span></code></pre></div>
+  <p class="src"><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud-ampscript/references/mc-ampscript-api/mc-ampscript-reference-api-invoke-create.html">InvokeCreate reference</a></p>
+
+  <h4 id="fn-invokeupdate"><code>InvokeUpdate()</code></h4>
+  <p><b>Purpose:</b> runs the SOAP <i>Update</i> operation. In a Triggered Send workflow it is how you start a definition from code by setting <code>TriggeredSendStatus</code> to <code>Active</code>, which the UI shows as Running.</p>
+  <p><b>Syntax:</b> <code>InvokeUpdate(apiObject, statusMessageVar, errorCodeVar)</code></p>
+  <div class="cb"><div class="bar"><span>AMPscript</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-kw">%%[</span>
+<span class="t-cm">/* Start (activate) a Triggered Send Definition from code.
+   TriggeredSendStatus "Active" is what the UI shows as Running. */</span>
+<span class="t-kw">VAR</span> <span class="t-var">@def</span>, <span class="t-var">@result</span>, <span class="t-var">@msg</span>, <span class="t-var">@code</span>
+<span class="t-kw">SET</span> <span class="t-var">@def</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"TriggeredSendDefinition"</span>)
+<span class="t-fn">SetObjectProperty</span>(<span class="t-var">@def</span>, <span class="t-str">"CustomerKey"</span>, <span class="t-str">"TSD_HCP_Webinar_Confirm"</span>)
+<span class="t-fn">SetObjectProperty</span>(<span class="t-var">@def</span>, <span class="t-str">"TriggeredSendStatus"</span>, <span class="t-str">"Active"</span>)
+<span class="t-kw">SET</span> <span class="t-var">@result</span> = <span class="t-fn">InvokeUpdate</span>(<span class="t-var">@def</span>, <span class="t-var">@msg</span>, <span class="t-var">@code</span>)
+<span class="t-kw">]%%</span></code></pre></div>
+  <div class="co warn"><b>Do not mix these</b><p>Salesforce notes that a <code>Subscriber</code> object you have modified with <code>InvokeUpdate()</code> cannot then be passed into a Triggered Send. Use one clean <code>Subscriber</code> object per Triggered Send request.</p></div>
+  <p class="src"><a href="https://developer.salesforce.com/docs/atlas.en-us.mc-programmatic-content.meta/mc-programmatic-content/invokeupdate.htm">InvokeUpdate reference</a></p>
+
+  <h4 id="fn-invokeperform"><code>InvokePerform()</code> (where relevant)</h4>
+  <p><b>Purpose:</b> runs the SOAP <i>Perform</i> operation, which triggers an action on an object. It is not part of the send itself. The documented way to start a Triggered Send Definition is an Update that sets its status to Active, so you rarely need <code>InvokePerform()</code> in this workflow.</p>
+  <p><b>Syntax:</b> <code>InvokePerform(apiObject, methodName, statusMessageVar, errorCodeVar)</code></p>
+  <div class="cb"><div class="bar"><span>AMPscript</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-kw">%%[</span>
+<span class="t-cm">/* Syntax only. The object and method names depend on what you are performing
+   (for example starting other API objects). Check the InvokePerform reference. */</span>
+<span class="t-kw">SET</span> <span class="t-var">@result</span> = <span class="t-fn">InvokePerform</span>(<span class="t-var">@apiObject</span>, <span class="t-str">"MethodName"</span>, <span class="t-var">@msg</span>, <span class="t-var">@code</span>)
+<span class="t-kw">]%%</span></code></pre></div>
+  <p class="src"><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud-ampscript/references/mc-ampscript-api/mc-ampscript-reference-api-invoke-perform.html">InvokePerform reference</a></p>
+
+  <h4 id="fn-others">Other functions used in the example</h4>
+  <div class="tw"><table><thead><tr><th>Function</th><th>Why the example uses it</th></tr></thead><tbody>
+    <tr><td><code>RequestParameter()</code></td><td>Reads values the visitor submitted in the form.</td></tr>
+    <tr><td><code>Trim()</code></td><td>Removes stray spaces around form input.</td></tr>
+    <tr><td><code>Empty()</code></td><td>Checks that a value was supplied.</td></tr>
+    <tr><td><code>IsEmailAddress()</code></td><td>Checks that the address is well formed before the API call.</td></tr>
+    <tr><td><code>RaiseError()</code></td><td>Stops an email job or send with an error message. Covered in the code walk-through and troubleshooting.</td></tr>
+    <tr><td><code>InsertDE()</code></td><td>Optional: writes a failure record to a log Data Extension.</td></tr>
+  </tbody></table></div>
+  <h4 id="fn-raiseerror"><code>RaiseError()</code> in detail</h4>
+  <p><b>Syntax:</b> <code>RaiseError(errorMessage, boolSkipCurrentOnly, apiErrorCode, apiErrorNumber, boolPreserveDataExt)</code></p>
+  <div class="tw"><table><thead><tr><th>Parameter</th><th>Description</th></tr></thead><tbody>
+    <tr><td><code>errorMessage</code></td><td>Required. The message shown when the error is raised.</td></tr>
+    <tr><td><code>boolSkipCurrentOnly</code></td><td>Default <code>false</code>. <code>true</code> skips only the current subscriber and continues the job. <code>false</code> stops the whole email job.</td></tr>
+    <tr><td><code>apiErrorCode</code></td><td>A string of your choice, such as the status returned by the API.</td></tr>
+    <tr><td><code>apiErrorNumber</code></td><td>A number of your choice, such as the API error code.</td></tr>
+    <tr><td><code>boolPreserveDataExt</code></td><td>Keeps Data Extension writes made before the error, even for a skipped subscriber.</td></tr></tbody></table></div>
+  <p>Salesforce positions it as error handling for email jobs and sends, not for segmentation. On a CloudPage, a friendly message and a log entry are usually the better choice.</p>
+  <p class="src"><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/raiseerror.html">RaiseError reference</a></p>
+
+  <h3 id="lifecycle">Object lifecycle and persistence</h3>
+  <p>An object created with <code>CreateObject()</code> is only a <b>request payload</b>. It is not a record in Marketing Cloud. Salesforce states that an object created this way exists for one invoke call: after the call it is gone, and its values cannot be read back. If you need to make a second call, build new objects.</p>
+  <ol class="steps">
+    <li><b>Create</b>Objects are created in memory with <code>CreateObject()</code>.</li>
+    <li><b>Populate</b><code>SetObjectProperty()</code> fills single-value properties.</li>
+    <li><b>Assemble</b><code>AddObjectArrayItem()</code> nests children inside parents, building from the bottom up: Attribute into Subscriber, Subscriber into TriggeredSend.</li>
+    <li><b>Invoke</b><code>InvokeCreate()</code> sends the assembled request to Marketing Cloud.</li>
+    <li><b>Result</b>You receive a status, a message and an error code.</li>
+    <li><b>Discard</b>The objects no longer exist after the call. What persists is the outcome: the email send, tracking data, and any subscriber or Data Extension records that the definition is configured to write.</li>
+  </ol>
+  <div class="co note"><b>Why create a new Attribute object each time?</b><p>Each Attribute represents one name and value pair. Calling <code>CreateObject("Attribute")</code> again gives you a clean object before you set its Name and Value and add it to the array. That is why the example repeats the same three lines for each attribute.</p></div>
+
+  <h3 id="compare-objects">Key differences</h3>
+  <h4>Subscriber object and Attribute object</h4>
+  <div class="tw"><table><thead><tr><th></th><th>Subscriber</th><th>Attribute</th></tr></thead><tbody>
+    <tr><td>Represents</td><td>The person receiving the email</td><td>One personalization value for that person</td></tr>
+    <tr><td>Key properties</td><td><code>EmailAddress</code>, <code>SubscriberKey</code></td><td><code>Name</code>, <code>Value</code></td></tr>
+    <tr><td>Contains</td><td>An <code>Attributes</code> array</td><td>Nothing nested</td></tr>
+    <tr><td>Count per request</td><td>One per recipient</td><td>One per personalization field</td></tr>
+    <tr><td>Added to</td><td><code>TriggeredSend.Subscribers</code></td><td><code>Subscriber.Attributes</code></td></tr></tbody></table></div>
+
+  <h4><code>SetObjectProperty()</code> and <code>AddObjectArrayItem()</code></h4>
+  <div class="tw"><table><thead><tr><th></th><th>SetObjectProperty</th><th>AddObjectArrayItem</th></tr></thead><tbody>
+    <tr><td>Target</td><td>A single property</td><td>An array property</td></tr>
+    <tr><td>Third argument</td><td>A string value, or an object for an object property</td><td>An object</td></tr>
+    <tr><td>Repeated calls</td><td>Replace the previous value</td><td>Add more items</td></tr>
+    <tr><td>Example</td><td><code>"EmailAddress"</code></td><td><code>"Attributes"</code></td></tr></tbody></table></div>
+
+  <h4><code>Attributes</code> array and <code>Subscribers</code> array</h4>
+  <div class="tw"><table><thead><tr><th></th><th>Attributes</th><th>Subscribers</th></tr></thead><tbody>
+    <tr><td>Lives on</td><td><code>Subscriber</code></td><td><code>TriggeredSend</code></td></tr>
+    <tr><td>Holds</td><td><code>Attribute</code> objects</td><td><code>Subscriber</code> objects</td></tr>
+    <tr><td>Meaning</td><td>Personalization data for one recipient</td><td>The recipients of this request</td></tr>
+    <tr><td>Effect on sending</td><td>Values available to the email and to stored trigger data</td><td>Each Subscriber in the array results in one email</td></tr></tbody></table></div>
+  <p>A <code>TriggeredSend</code> object has an <code>Attributes</code> array of its own as well. For per-person values, put the attributes on the Subscriber, as this handbook does.</p>
+
+  <h4>Standard Subscriber properties and custom attributes</h4>
+  <div class="tw"><table><thead><tr><th></th><th>Standard Subscriber properties</th><th>Custom attributes</th></tr></thead><tbody>
+    <tr><td>Examples</td><td><code>EmailAddress</code>, <code>SubscriberKey</code></td><td><code>Recipient_FirstName</code>, <code>Medical_Specialty</code></td></tr>
+    <tr><td>Defined by</td><td>The Marketing Cloud API</td><td>Your account: profile attributes in Profile Management, or columns of the Triggered Send Data Extension</td></tr>
+    <tr><td>Set with</td><td><code>SetObjectProperty</code> on the Subscriber</td><td>An <code>Attribute</code> object (Name and Value) added to <code>Attributes</code></td></tr>
+    <tr><td>Names</td><td>Fixed</td><td>Account specific. The <code>Name</code> must match the profile attribute or column name exactly</td></tr></tbody></table></div>
+  <div class="co note"><b>How the values are used</b><p>The attributes you pass are available when the email is built, so <code>%%Recipient_FirstName%%</code> in the email shows the value you sent. If the definition has a Triggered Send Data Extension, that data extension is updated with trigger request data. Exactly which attribute names land in which columns depends on your account configuration, so test with one real send and inspect the result before you rely on it.</p></div>
+</section>
+<section>
+  <h2 id="config"><span class="n">3</span>Triggered Send configuration</h2>
+  <p>Do all of this <b>before</b> you run the code. The code only references the result by External Key.</p>
+  <p class="src">Source: <a href="https://help.salesforce.com/s/articleView?language=en_US&id=mktg.mc_es_create_triggered_email_interaction.htm&type=5">Create a Triggered Email Message Interaction</a></p>
+
+  <h3 id="cfg-summary">Mandatory and optional settings</h3>
+  <p>Salesforce's help page does not mark individual fields as required. The classification below reflects what the API and the workflow need in practice.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Setting</th><th>Status</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Email in Content Builder</td><td><span class="tag req">Mandatory</span></td><td>Create it before the definition.</td></tr>
+      <tr><td>Send Classification</td><td><span class="tag req">Mandatory</span></td><td>Supplies sender profile, delivery profile and the classification.</td></tr>
+      <tr><td>Name</td><td><span class="tag req">Mandatory</span></td><td>Internal label. Subscribers never see it.</td></tr>
+      <tr><td>External Key</td><td><span class="tag req">Mandatory</span></td><td>This is the value your code sends as <code>CustomerKey</code>.</td></tr>
+      <tr><td>Start the definition (Running)</td><td><span class="tag req">Mandatory</span></td><td>An unstarted definition cannot send.</td></tr>
+      <tr><td>Profile attributes or data extension columns for your attributes</td><td><span class="tag req">Mandatory</span> if the email personalizes with them</td><td>Names must match what the code passes.</td></tr>
+      <tr><td>Description</td><td><span class="tag opt">Optional</span></td><td>Helpful for the next person.</td></tr>
+      <tr><td>Override Sender or Delivery Profile</td><td><span class="tag opt">Optional</span></td><td>Only if it must differ from the classification.</td></tr>
+      <tr><td>List</td><td><span class="tag opt">Optional</span></td><td>If blank, the hidden Triggered Send Managed List is used.</td></tr>
+      <tr><td>Triggered Send Data Extension</td><td><span class="tag opt">Optional</span></td><td>Stores trigger request data. Cannot be removed after a send occurs.</td></tr>
+      <tr><td>Add subscribers to list, Update subscribers</td><td><span class="tag opt">Optional</span></td><td>Controls whether new subscribers are added and existing attribute data is updated.</td></tr>
+      <tr><td>Suppression list, exclusion logic</td><td><span class="tag opt">Optional</span></td><td>Block addresses or domains.</td></tr>
+      <tr><td>Send options (CC, BCC, link tracking, multipart MIME, priority, keyword, send logging)</td><td><span class="tag opt">Optional</span></td><td>See below.</td></tr>
+    </tbody></table></div>
+
+  <h3 id="cfg-steps">Step by step</h3>
+  <ol class="steps">
+    <li><b>Create the email in Content Builder.</b>Build and save the email. Insert personalization strings for every attribute you will pass, for example <code>%%Recipient_FirstName%%</code>. The subject line comes from the email you select.</li>
+    <li><b>Prepare the Send Classification.</b>Go to Setup, Send Management, Send Classifications. Choose a classification that suits the message. A commercial message needs a commercial classification. Do not use a transactional classification for marketing content.</li>
+    <li><b>Prepare the personalization attributes.</b>Attribute names are account specific. Look up profile attributes under Subscribers, Profile Management, or create the columns in your Triggered Send Data Extension. The Name you pass in the code must match exactly.</li>
+    <li><b>Create the Triggered Send Definition.</b>In Email Studio open Interactions, Triggered Emails, then Create. Complete Properties (Name, External Key, Description, Send Classification), Content (the Email), and Subscriber Management (List, Triggered Send Data Extension, add and update options). Add suppression, exclusion and Send Options if you need them, then Save.</li>
+    <li><b>Start (activate) the definition.</b>Start the interaction so it can be triggered. In the API this is an Update that sets <code>TriggeredSendStatus</code> to <code>Active</code>.</li>
+    <li><b>Verify.</b>Use the checklist below.</li>
+  </ol>
+
+  <h3 id="cfg-sendopts">Send options worth knowing</h3>
+  <div class="tw"><table><thead><tr><th>Option</th><th>What it does</th></tr></thead><tbody>
+    <tr><td>Track all links in this email</td><td>Enables link tracking.</td></tr>
+    <tr><td>Send as multipart MIME</td><td>Adds a text version for clients that cannot show HTML.</td></tr>
+    <tr><td>Suppress the send from reports</td><td>Keeps test sends out of reporting.</td></tr>
+    <tr><td>Priority</td><td>High, Medium or Low queuing (if enabled for the account).</td></tr>
+    <tr><td>Keyword</td><td>Categorizes the interaction so API calls can find related interactions.</td></tr>
+    <tr><td>Send logging</td><td>Logs sends to the SendLog Data Extension.</td></tr>
+    <tr><td>Disable API calls when an email build error threshold is reached</td><td>Stops the interaction accepting calls after repeated build errors. The default threshold is 10.</td></tr>
+  </tbody></table></div>
+
+  <h3 id="extkey">External Key and Customer Key</h3>
+  <p>They are the same value. The interface calls it the <b>External Key</b>. The API calls it <code>CustomerKey</code>. Whatever you type in the External Key field of the definition is what your code must pass in <code>SetObjectProperty(@tsDefinition, "CustomerKey", …)</code>.</p>
+  <ul>
+    <li>It must be unique among your definitions.</li>
+    <li>Treat it as permanent. Copy it from the interface into your code instead of retyping it.</li>
+    <li>The definition lives in one business unit. Code that runs in another business unit cannot find it.</li>
+  </ul>
+
+  <h3 id="activate">Activating and changing a definition</h3>
+  <p>A definition must be started (Running, API status <code>Active</code>) before it can send live or test emails. To change the email later, pause the interaction, edit the email, publish the triggered send and restart it. Triggers that arrive while it is paused are queued, not lost.</p>
+
+  <h3 id="verify">Verification checklist</h3>
+  <ul>
+    <li>The definition status is Running.</li>
+    <li>The External Key in the interface exactly matches the key in your code.</li>
+    <li>The email is saved, has no build errors, and uses attribute names that match your code.</li>
+    <li>The Send Classification is valid and its sender and delivery profiles are active.</li>
+    <li>If you use a Triggered Send Data Extension, it was created from the <code>TriggeredSendDataExtension</code> template, with no primary key.</li>
+    <li>Run the code once with an address you own and check the inbox and the tracking.</li>
+  </ul>
+  <p class="src">Source: <a href="https://help.salesforce.com/s/articleView?id=sf.mc_co_create_triggered_send_data_extension.htm&language=en_US&type=5">Create a Triggered Send Data Extension</a> · <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/creating_a_triggered_email_campaign_workflow">Triggered email workflow</a></p>
+  <p>Example personalization in the email, matching the attribute names used in this handbook:</p>
+  <div class="cb"><div class="bar"><span>HTML</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-tag">&lt;p</span><span class="t-tag">&gt;</span>Hello Dr. <span class="t-var">%%Recipient_FirstName%%</span> <span class="t-var">%%Recipient_LastName%%</span>,<span class="t-tag">&lt;/p</span><span class="t-tag">&gt;</span>
+<span class="t-tag">&lt;p</span><span class="t-tag">&gt;</span>Your seat for the <span class="t-var">%%Medical_Specialty%%</span> webinar is confirmed.
+   We have registered you under <span class="t-var">%%Hospital_Name%%</span>.<span class="t-tag">&lt;/p</span><span class="t-tag">&gt;</span></code></pre></div>
+</section>
+
+<section>
+  <h2 id="code"><span class="n">4</span>Complete AMPscript code using the SOAP API</h2>
+  <p>This is one consolidated example that covers the whole process. It is written for a CloudPage that receives a form submission. All variable names, sample values and the External Key are new. Fixed SFMC names (function names, object names and property names) are unchanged.</p>
+
+  <h3 id="sample-values">Sample values used</h3>
+  <div class="tw"><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody>
+    <tr><td>Triggered Send Definition External Key</td><td><code>TSD_HCP_Webinar_Confirm</code></td></tr>
+    <tr><td>Recipient (example)</td><td>Meera Kulkarni, <code>meera.kulkarni@example.com</code>, Cardiology, Lakeside General Hospital</td></tr>
+    <tr><td>Form field names</td><td><code>givenName</code>, <code>familyName</code>, <code>emailId</code>, <code>specialtyArea</code>, <code>organization</code>, hidden <code>submitted</code></td></tr>
+    <tr><td>Attribute names</td><td><code>Recipient_FirstName</code>, <code>Recipient_LastName</code>, <code>Medical_Specialty</code>, <code>Hospital_Name</code></td></tr>
+  </tbody></table></div>
+  <div class="co warn"><b>Before you run it</b><p>Replace the External Key and the four attribute names with your own. The attribute names must already exist in your account as profile attributes or data extension columns. For testing, use a mailbox you own: <code>example.com</code> addresses do not receive mail.</p></div>
+
+  <h3 id="code-full">The code</h3>
+  <div class="cb"><div class="bar"><span>AMPscript</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-kw">%%[</span>
+<span class="t-cm">/* ==========================================================================
+   HCP webinar confirmation: Triggered Send with AMPscript and the SOAP API
+   Runs on a CloudPage or landing page that receives a form POST.
+   ========================================================================== */</span>
+
+<span class="t-cm">/* STEP 1: Initialize subscriber details ---------------------------------- */</span>
+<span class="t-kw">VAR</span> <span class="t-var">@tsKey</span>, <span class="t-var">@submitted</span>, <span class="t-var">@givenName</span>, <span class="t-var">@familyName</span>, <span class="t-var">@specialtyArea</span>, <span class="t-var">@organization</span>
+<span class="t-kw">VAR</span> <span class="t-var">@recipientEmail</span>, <span class="t-var">@subscriberKey</span>, <span class="t-var">@isValid</span>, <span class="t-var">@feedback</span>
+<span class="t-kw">VAR</span> <span class="t-var">@tsRequest</span>, <span class="t-var">@tsDefinition</span>, <span class="t-var">@recipient</span>, <span class="t-var">@attrib</span>
+<span class="t-kw">VAR</span> <span class="t-var">@sendResult</span>, <span class="t-var">@sendMessage</span>, <span class="t-var">@sendErrorCode</span>
+
+<span class="t-kw">SET</span> <span class="t-var">@tsKey</span>          = <span class="t-str">"TSD_HCP_Webinar_Confirm"</span>
+<span class="t-kw">SET</span> <span class="t-var">@feedback</span>       = <span class="t-str">""</span>
+<span class="t-kw">SET</span> <span class="t-var">@submitted</span>      = <span class="t-fn">RequestParameter</span>(<span class="t-str">"submitted"</span>)
+<span class="t-kw">SET</span> <span class="t-var">@givenName</span>      = <span class="t-fn">Trim</span>(<span class="t-fn">RequestParameter</span>(<span class="t-str">"givenName"</span>))
+<span class="t-kw">SET</span> <span class="t-var">@familyName</span>     = <span class="t-fn">Trim</span>(<span class="t-fn">RequestParameter</span>(<span class="t-str">"familyName"</span>))
+<span class="t-kw">SET</span> <span class="t-var">@specialtyArea</span>  = <span class="t-fn">Trim</span>(<span class="t-fn">RequestParameter</span>(<span class="t-str">"specialtyArea"</span>))
+<span class="t-kw">SET</span> <span class="t-var">@organization</span>   = <span class="t-fn">Trim</span>(<span class="t-fn">RequestParameter</span>(<span class="t-str">"organization"</span>))
+<span class="t-kw">SET</span> <span class="t-var">@recipientEmail</span> = <span class="t-fn">Trim</span>(<span class="t-fn">RequestParameter</span>(<span class="t-str">"emailId"</span>))
+<span class="t-kw">SET</span> <span class="t-var">@subscriberKey</span>  = <span class="t-var">@recipientEmail</span>   <span class="t-cm">/* use your real Subscriber/Contact Key if it is not the email */</span>
+
+<span class="t-kw">IF</span> <span class="t-var">@submitted</span> == <span class="t-str">"yes"</span> <span class="t-kw">THEN</span>
+
+  <span class="t-cm">/* Validate before calling the API */</span>
+  <span class="t-kw">SET</span> <span class="t-var">@isValid</span> = <span class="t-kw">false</span>
+  <span class="t-kw">IF</span> <span class="t-kw">NOT</span> <span class="t-fn">Empty</span>(<span class="t-var">@recipientEmail</span>) <span class="t-kw">AND</span> <span class="t-fn">IsEmailAddress</span>(<span class="t-var">@recipientEmail</span>) <span class="t-kw">THEN</span>
+    <span class="t-kw">SET</span> <span class="t-var">@isValid</span> = <span class="t-kw">true</span>
+  <span class="t-kw">ENDIF</span>
+
+  <span class="t-kw">IF</span> <span class="t-var">@isValid</span> == <span class="t-kw">true</span> <span class="t-kw">THEN</span>
+
+    <span class="t-cm">/* STEP 2: Create the Triggered Send object */</span>
+    <span class="t-kw">SET</span> <span class="t-var">@tsRequest</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"TriggeredSend"</span>)
+
+    <span class="t-cm">/* STEP 3: Create the Triggered Send Definition object */</span>
+    <span class="t-kw">SET</span> <span class="t-var">@tsDefinition</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"TriggeredSendDefinition"</span>)
+
+    <span class="t-cm">/* STEP 4: Set its CustomerKey (the External Key of the definition) */</span>
+    <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@tsDefinition</span>, <span class="t-str">"CustomerKey"</span>, <span class="t-var">@tsKey</span>)
+
+    <span class="t-cm">/* STEP 5: Associate the definition with the Triggered Send object */</span>
+    <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@tsRequest</span>, <span class="t-str">"TriggeredSendDefinition"</span>, <span class="t-var">@tsDefinition</span>)
+
+    <span class="t-cm">/* STEP 6: Create the Subscriber object */</span>
+    <span class="t-kw">SET</span> <span class="t-var">@recipient</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Subscriber"</span>)
+
+    <span class="t-cm">/* STEP 7: Set EmailAddress and SubscriberKey */</span>
+    <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@recipient</span>, <span class="t-str">"EmailAddress"</span>, <span class="t-var">@recipientEmail</span>)
+    <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@recipient</span>, <span class="t-str">"SubscriberKey"</span>, <span class="t-var">@subscriberKey</span>)
+
+    <span class="t-cm">/* STEPS 8 and 9: Create each custom Attribute and add it to the
+       Subscriber's Attributes array (a new Attribute object every time) */</span>
+    <span class="t-kw">SET</span> <span class="t-var">@attrib</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Attribute"</span>)
+    <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attrib</span>, <span class="t-str">"Name"</span>, <span class="t-str">"Recipient_FirstName"</span>)
+    <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attrib</span>, <span class="t-str">"Value"</span>, <span class="t-var">@givenName</span>)
+    <span class="t-fn">AddObjectArrayItem</span>(<span class="t-var">@recipient</span>, <span class="t-str">"Attributes"</span>, <span class="t-var">@attrib</span>)
+
+    <span class="t-kw">SET</span> <span class="t-var">@attrib</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Attribute"</span>)
+    <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attrib</span>, <span class="t-str">"Name"</span>, <span class="t-str">"Recipient_LastName"</span>)
+    <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attrib</span>, <span class="t-str">"Value"</span>, <span class="t-var">@familyName</span>)
+    <span class="t-fn">AddObjectArrayItem</span>(<span class="t-var">@recipient</span>, <span class="t-str">"Attributes"</span>, <span class="t-var">@attrib</span>)
+
+    <span class="t-kw">SET</span> <span class="t-var">@attrib</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Attribute"</span>)
+    <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attrib</span>, <span class="t-str">"Name"</span>, <span class="t-str">"Medical_Specialty"</span>)
+    <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attrib</span>, <span class="t-str">"Value"</span>, <span class="t-var">@specialtyArea</span>)
+    <span class="t-fn">AddObjectArrayItem</span>(<span class="t-var">@recipient</span>, <span class="t-str">"Attributes"</span>, <span class="t-var">@attrib</span>)
+
+    <span class="t-kw">SET</span> <span class="t-var">@attrib</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Attribute"</span>)
+    <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attrib</span>, <span class="t-str">"Name"</span>, <span class="t-str">"Hospital_Name"</span>)
+    <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attrib</span>, <span class="t-str">"Value"</span>, <span class="t-var">@organization</span>)
+    <span class="t-fn">AddObjectArrayItem</span>(<span class="t-var">@recipient</span>, <span class="t-str">"Attributes"</span>, <span class="t-var">@attrib</span>)
+
+    <span class="t-cm">/* STEP 10: Add the finished Subscriber to the Triggered Send's Subscribers array */</span>
+    <span class="t-fn">AddObjectArrayItem</span>(<span class="t-var">@tsRequest</span>, <span class="t-str">"Subscribers"</span>, <span class="t-var">@recipient</span>)
+
+    <span class="t-cm">/* STEP 11: Execute the request */</span>
+    <span class="t-kw">SET</span> <span class="t-var">@sendResult</span> = <span class="t-fn">InvokeCreate</span>(<span class="t-var">@tsRequest</span>, <span class="t-var">@sendMessage</span>, <span class="t-var">@sendErrorCode</span>)
+
+    <span class="t-cm">/* STEP 12: Capture the response, status message and error code */</span>
+    <span class="t-kw">IF</span> <span class="t-var">@sendResult</span> == <span class="t-str">"OK"</span> <span class="t-kw">THEN</span>
+      <span class="t-kw">SET</span> <span class="t-var">@feedback</span> = <span class="t-str">"Thank you. A confirmation email is on its way."</span>
+    <span class="t-kw">ELSE</span>
+      <span class="t-kw">SET</span> <span class="t-var">@feedback</span> = <span class="t-str">"Sorry, we could not send your confirmation email. Please try again in a few minutes."</span>
+      <span class="t-cm">/* @sendResult, @sendMessage and @sendErrorCode hold the technical reason.
+         Write them to a log Data Extension (see the optional logging snippet). */</span>
+    <span class="t-kw">ENDIF</span>
+
+  <span class="t-kw">ELSE</span>
+    <span class="t-kw">SET</span> <span class="t-var">@feedback</span> = <span class="t-str">"Please enter a valid email address."</span>
+  <span class="t-kw">ENDIF</span>
+
+<span class="t-kw">ENDIF</span>
+<span class="t-kw">]%%</span></code></pre></div>
+
+  <h3 id="code-form">The page around it</h3>
+  <p>Put the AMPscript block at the top of the CloudPage and this HTML below it.</p>
+  <div class="cb"><div class="bar"><span>HTML</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-tag">&lt;form</span> <span class="t-fn">method</span>=<span class="t-str">"post"</span> <span class="t-fn">action</span>=<span class="t-str">"%%=RequestParameter('PAGEURL')=%%"</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;input</span> <span class="t-fn">type</span>=<span class="t-str">"hidden"</span> <span class="t-fn">name</span>=<span class="t-str">"submitted"</span> <span class="t-fn">value</span>=<span class="t-str">"yes"</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;label</span> <span class="t-fn">for</span>=<span class="t-str">"givenName"</span><span class="t-tag">&gt;</span>First name<span class="t-tag">&lt;/label</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;input</span> <span class="t-fn">id</span>=<span class="t-str">"givenName"</span> <span class="t-fn">name</span>=<span class="t-str">"givenName"</span> <span class="t-fn">type</span>=<span class="t-str">"text"</span> required<span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;label</span> <span class="t-fn">for</span>=<span class="t-str">"familyName"</span><span class="t-tag">&gt;</span>Last name<span class="t-tag">&lt;/label</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;input</span> <span class="t-fn">id</span>=<span class="t-str">"familyName"</span> <span class="t-fn">name</span>=<span class="t-str">"familyName"</span> <span class="t-fn">type</span>=<span class="t-str">"text"</span> required<span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;label</span> <span class="t-fn">for</span>=<span class="t-str">"emailId"</span><span class="t-tag">&gt;</span>Email<span class="t-tag">&lt;/label</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;input</span> <span class="t-fn">id</span>=<span class="t-str">"emailId"</span> <span class="t-fn">name</span>=<span class="t-str">"emailId"</span> <span class="t-fn">type</span>=<span class="t-str">"email"</span> required<span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;label</span> <span class="t-fn">for</span>=<span class="t-str">"specialtyArea"</span><span class="t-tag">&gt;</span>Specialty<span class="t-tag">&lt;/label</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;input</span> <span class="t-fn">id</span>=<span class="t-str">"specialtyArea"</span> <span class="t-fn">name</span>=<span class="t-str">"specialtyArea"</span> <span class="t-fn">type</span>=<span class="t-str">"text"</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;label</span> <span class="t-fn">for</span>=<span class="t-str">"organization"</span><span class="t-tag">&gt;</span>Hospital<span class="t-tag">&lt;/label</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;input</span> <span class="t-fn">id</span>=<span class="t-str">"organization"</span> <span class="t-fn">name</span>=<span class="t-str">"organization"</span> <span class="t-fn">type</span>=<span class="t-str">"text"</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;button</span> <span class="t-fn">type</span>=<span class="t-str">"submit"</span><span class="t-tag">&gt;</span>Register<span class="t-tag">&lt;/button</span><span class="t-tag">&gt;</span>
+<span class="t-tag">&lt;/form</span><span class="t-tag">&gt;</span>
+
+<span class="t-tag">&lt;p</span><span class="t-tag">&gt;</span><span class="t-var">%%=v(@feedback)=%%</span><span class="t-tag">&lt;/p</span><span class="t-tag">&gt;</span></code></pre></div>
+
+  <h3 id="code-walk">Section by section, line by line</h3>
+  <details class="lb" open><summary>Step 1: Initialize subscriber details</summary><div class="tw"><table>
+    <thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+    <tr><td><code>VAR @tsKey, …</code></td><td>Declares every variable up front. Declaring is good practice and makes typing mistakes easier to spot.</td></tr>
+    <tr><td><code>SET @tsKey = "TSD_HCP_Webinar_Confirm"</code></td><td>Holds the External Key in one place, so it is changed once.</td></tr>
+    <tr><td><code>SET @feedback = ""</code></td><td>The message shown to the visitor. Empty on first load.</td></tr>
+    <tr><td><code>SET @submitted = RequestParameter("submitted")</code></td><td>The hidden form field. It stops the code from sending an email when the page is simply opened.</td></tr>
+    <tr><td><code>Trim(RequestParameter("givenName"))</code> and the others</td><td>Reads each submitted field and removes surrounding spaces.</td></tr>
+    <tr><td><code>SET @subscriberKey = @recipientEmail</code></td><td>Uses the email as the key. If your account uses a different Contact Key, set it here.</td></tr>
+    <tr><td><code>IF @submitted == "yes" THEN</code></td><td>Runs the rest only for a real form submission.</td></tr>
+    <tr><td><code>IF NOT Empty(…) AND IsEmailAddress(…) THEN SET @isValid = true</code></td><td>Stops bad data before it reaches the API.</td></tr>
+  </tbody></table></div></details>
+
+  <details class="lb"><summary>Steps 2 to 5: Triggered Send and its definition</summary><div class="tw"><table>
+    <thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+    <tr><td><code>CreateObject("TriggeredSend")</code></td><td>Creates the outer request object.</td></tr>
+    <tr><td><code>CreateObject("TriggeredSendDefinition")</code></td><td>Creates the object that points at your configured definition.</td></tr>
+    <tr><td><code>SetObjectProperty(@tsDefinition, "CustomerKey", @tsKey)</code></td><td>Tells Marketing Cloud which definition to use, by External Key.</td></tr>
+    <tr><td><code>SetObjectProperty(@tsRequest, "TriggeredSendDefinition", @tsDefinition)</code></td><td>Links the definition to the request. This is an object property, so <code>SetObjectProperty</code> is correct here.</td></tr>
+  </tbody></table></div></details>
+
+  <details class="lb"><summary>Steps 6 and 7: Subscriber</summary><div class="tw"><table>
+    <thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+    <tr><td><code>CreateObject("Subscriber")</code></td><td>Creates the recipient object.</td></tr>
+    <tr><td><code>SetObjectProperty(@recipient, "EmailAddress", …)</code></td><td>Where the email is delivered.</td></tr>
+    <tr><td><code>SetObjectProperty(@recipient, "SubscriberKey", …)</code></td><td>The unique identity of the recipient in your account.</td></tr>
+  </tbody></table></div></details>
+
+  <details class="lb"><summary>Steps 8 and 9: Attributes</summary><div class="tw"><table>
+    <thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+    <tr><td><code>SET @attrib = CreateObject("Attribute")</code></td><td>A new, empty Attribute object for each value.</td></tr>
+    <tr><td><code>SetObjectProperty(@attrib, "Name", "Recipient_FirstName")</code></td><td>Names the personalization field. Must match the profile attribute or column name exactly.</td></tr>
+    <tr><td><code>SetObjectProperty(@attrib, "Value", @givenName)</code></td><td>The value for this recipient.</td></tr>
+    <tr><td><code>AddObjectArrayItem(@recipient, "Attributes", @attrib)</code></td><td>Adds the attribute to the Subscriber's Attributes array. This is an array property, so <code>AddObjectArrayItem</code> is correct.</td></tr>
+  </tbody></table></div></details>
+
+  <details class="lb"><summary>Step 10: Add the Subscriber to the Triggered Send</summary><div class="tw"><table>
+    <thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+    <tr><td><code>AddObjectArrayItem(@tsRequest, "Subscribers", @recipient)</code></td><td>Done only after the Subscriber is complete. Build from the inside out: attributes into the Subscriber, then the Subscriber into the Triggered Send.</td></tr>
+  </tbody></table></div></details>
+
+  <details class="lb"><summary>Steps 11 and 12: Execute and capture the response</summary><div class="tw"><table>
+    <thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+    <tr><td><code>SET @sendResult = InvokeCreate(@tsRequest, @sendMessage, @sendErrorCode)</code></td><td>Sends the request. Returns the overall status and fills the message and error code variables.</td></tr>
+    <tr><td><code>IF @sendResult == "OK" THEN …</code></td><td>Success path: the request was accepted. Show a confirmation.</td></tr>
+    <tr><td><code>ELSE …</code></td><td>Failure path: show a friendly message to the visitor, and keep the technical values (<code>@sendResult</code>, <code>@sendMessage</code>, <code>@sendErrorCode</code>) for logging.</td></tr>
+    <tr><td>Closing <code>ENDIF</code> lines</td><td>One <code>ENDIF</code> for every <code>IF</code>. The three nested <code>IF</code> blocks need three.</td></tr>
+  </tbody></table></div></details>
+
+  <h3 id="code-variants">Optional additions</h3>
+  <h4>Log failures to a Data Extension</h4>
+  <p>Put this right after the <code>InvokeCreate()</code> line. Create the log data extension first.</p>
+  <div class="cb"><div class="bar"><span>AMPscript</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-kw">%%[</span>
+<span class="t-cm">/* OPTIONAL: keep a record of every failed attempt.
+   Create a Data Extension named "TS_Request_Log" first, with the text columns
+   LogID, TSKey, Email, Result, Message and ErrorCode. */</span>
+<span class="t-kw">IF</span> <span class="t-var">@sendResult</span> != <span class="t-str">"OK"</span> <span class="t-kw">THEN</span>
+  <span class="t-fn">InsertDE</span>(<span class="t-str">"TS_Request_Log"</span>,
+           <span class="t-str">"LogID"</span>, <span class="t-fn">GUID</span>(),
+           <span class="t-str">"TSKey"</span>, <span class="t-var">@tsKey</span>,
+           <span class="t-str">"Email"</span>, <span class="t-var">@recipientEmail</span>,
+           <span class="t-str">"Result"</span>, <span class="t-var">@sendResult</span>,
+           <span class="t-str">"Message"</span>, <span class="t-var">@sendMessage</span>,
+           <span class="t-str">"ErrorCode"</span>, <span class="t-var">@sendErrorCode</span>)
+<span class="t-kw">ENDIF</span>
+<span class="t-kw">]%%</span></code></pre></div>
+  <h4>Stop the job with RaiseError</h4>
+  <p>Use this in email or automation contexts, where a failure should halt the job.</p>
+  <div class="cb"><div class="bar"><span>AMPscript</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-kw">%%[</span>
+<span class="t-cm">/* Use RaiseError when the code runs inside an email send or a Journey/Automation
+   context and a failure must stop that job. On a CloudPage, prefer the friendly
+   message shown in the main example. */</span>
+<span class="t-kw">IF</span> <span class="t-var">@sendResult</span> != <span class="t-str">"OK"</span> <span class="t-kw">THEN</span>
+  <span class="t-fn">RaiseError</span>(<span class="t-var">@sendMessage</span>, <span class="t-kw">false</span>, <span class="t-var">@sendResult</span>, <span class="t-var">@sendErrorCode</span>)
+<span class="t-kw">ENDIF</span>
+<span class="t-kw">]%%</span></code></pre></div>
+  <div class="co good"><b>Best practices</b><ul>
+    <li>Validate input before calling the API.</li>
+    <li>Compare the <b>return value</b> of <code>InvokeCreate()</code> with <code>"OK"</code>. The status message is descriptive text, not a status flag.</li>
+    <li>Never show <code>@sendMessage</code> or <code>@sendErrorCode</code> to visitors. Log them.</li>
+    <li>Build objects from the inside out, and create a new object for every Attribute.</li>
+    <li>Use a stable Subscriber Key, not a changing value.</li>
+    <li>Keep the External Key in one variable at the top.</li>
+  </ul></div>
+  <div class="co note"><b>Why not loop over the attributes?</b><p>AMPscript can loop over a rowset, which would shorten the repeated blocks when you have many attributes. The explicit version is easier to read and debug while you are learning the object model, so this example keeps it.</p></div>
+</section>
+<section>
+  <h2 id="troubleshooting"><span class="n">5</span>Errors and troubleshooting</h2>
+  <p>Start with the three values <code>InvokeCreate()</code> gives you: the return value, the status message and the error code. Then use the table, and look the code up in the <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/18999.html">Salesforce triggered email error codes</a>.</p>
+
+  <h3 id="ts-issues">Common problems</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Problem</th><th>Likely cause</th><th>How to identify</th><th>How to fix</th></tr></thead><tbody>
+    <tr><td><b>Invalid External Key</b></td><td>Typo, wrong business unit, or key copied from a different definition</td><td>Error <code>18002</code> or a message that the definition cannot be found</td><td>Copy the key from Interactions, Triggered Emails. Run the code in the same business unit as the definition.</td></tr>
+    <tr><td><b>Inactive or unstarted definition</b></td><td>Never started, or paused for editing</td><td>Errors <code>18001</code> or <code>18002</code>. A paused interaction queues triggers instead of sending</td><td>Start the definition. After editing, publish and restart.</td></tr>
+    <tr><td><b>Missing or invalid Subscriber Key</b></td><td>Empty key, or a key that does not match your account's setup</td><td>Error <code>180008</code> or a subscriber failure</td><td>Set <code>SubscriberKey</code> to a non-empty, stable value that fits your account configuration.</td></tr>
+    <tr><td><b>Missing email address</b></td><td>Form field blank or misnamed</td><td>No valid subscribers (<code>180008</code>)</td><td>Validate with <code>Empty()</code> and <code>IsEmailAddress()</code> before calling. Check the form field name matches <code>RequestParameter()</code>.</td></tr>
+    <tr><td><b>Incorrect attribute names</b></td><td>The <code>Name</code> does not match a profile attribute or data extension column</td><td>Blank personalization in the received email, or <code>180008</code> when required attributes are missing</td><td>Check names in Profile Management or the data extension. Names must match exactly.</td></tr>
+    <tr><td><b>Incorrect object or array structure</b></td><td>Attribute added to the wrong array, wrong property name, <code>SetObjectProperty</code> used for an array, Subscriber added before it was complete</td><td>Error <code>180007</code> (no subscribers) or <code>18000</code>, or attributes missing from the email</td><td>Follow the order: attributes into Subscriber, Subscriber into <code>Subscribers</code>, definition set on the <code>TriggeredSend</code>. Check <code>"Attributes"</code> and <code>"Subscribers"</code> spelling.</td></tr>
+    <tr><td><b>Authentication failures</b> (REST or external SOAP)</td><td>Expired or missing token, wrong auth base URI, wrong account ID, package lacks permission</td><td>HTTP 401 or a SOAP fault</td><td>Request a new token. Tokens live about 20 minutes. Use the subdomain from your installed package and check its scopes. Inside AMPscript there is no token to manage.</td></tr>
+    <tr><td><b>InvokeCreate failures</b></td><td>Any of the above, or a system error</td><td><code>@sendResult</code> is not <code>"OK"</code>. Read <code>@sendMessage</code> and <code>@sendErrorCode</code></td><td>Look the code up in the Salesforce error codes reference. For system errors (<code>18003</code> to <code>18005</code>), contact Salesforce Customer Support.</td></tr>
+    <tr><td><b>Subscriber status issues</b></td><td>Subscriber is unsubscribed, held or bounced, or is on a suppression list or excluded domain</td><td>Request accepted but nothing arrives. Check the subscriber in All Subscribers and the definition's suppression and exclusion settings</td><td>Resolve the status, or choose a different test address. Do not override opt-outs.</td></tr>
+    <tr><td><b>Request accepted but email not delivered</b></td><td>See the checklist below</td><td>Return value is <code>"OK"</code> but the inbox is empty</td><td>Work through the checklist.</td></tr>
+    </tbody></table></div>
+
+  <h3 id="ts-notdelivered">Accepted but not delivered: checklist</h3>
+  <ol>
+    <li><b>Was the definition paused?</b> Paused interactions queue triggers until restarted.</li>
+    <li><b>Is priority delaying it?</b> Medium can queue for a few minutes and Low for about 5, if priority is enabled.</li>
+    <li><b>Is the email failing to build?</b> An AMPscript or personalization error in the email can block sending. Repeated build errors can disable API calls once the threshold (default 10) is reached.</li>
+    <li><b>Is the subscriber suppressed or excluded?</b> Check suppression lists, exclusion logic, global status and domain exclusions.</li>
+    <li><b>Did it bounce or land in spam?</b> Check tracking and bounce data, and the sender authentication behind your Send Classification's sender profile.</li>
+    <li><b>Look at the records.</b> Use Tracking for the Triggered Send, and the SendLog data extension if Send Logging is enabled.</li>
+  </ol>
+  <div class="co warn"><b>Remember</b><p><code>"OK"</code> returned by <code>InvokeCreate()</code> means Marketing Cloud accepted the request. Delivery is decided afterwards, and asynchronous processing does not report validation errors back to the caller.</p></div>
+  <div class="co note"><b>Debugging tip</b><p>While testing, temporarily print <code>@sendResult</code>, <code>@sendMessage</code> and <code>@sendErrorCode</code> on the page with <code>%%=v(@sendMessage)=%%</code>, or write them to the log data extension. Remove the visible output before going live.</p></div>
+</section>
+
+<section>
+  <h2 id="rest"><span class="n">6</span>REST API (additional)</h2>
+  <p>The SOAP API stays the main route in this handbook. The REST API can start the same Triggered Send Definition from an external system, using JSON instead of XML.</p>
+
+  <h3 id="rest-auth">OAuth authentication</h3>
+  <p>Create an <b>API integration (server-to-server)</b> in an Installed Package. It gives you a client ID, a client secret and an authentication base URI. Request an access token:</p>
+  <div class="cb"><div class="bar"><span>Shell</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-kw">curl</span> <span class="t-kw">-X</span> POST <span class="t-str">"https://YOUR_SUBDOMAIN.auth.marketingcloudapis.com/v2/token"</span> \
+  <span class="t-kw">-H</span> <span class="t-str">"Content-Type: application/json"</span> \
+  <span class="t-kw">-d</span> <span class="t-str">'{
+    "grant_type": "client_credentials",
+    "client_id": "YOUR_CLIENT_ID",
+    "client_secret": "YOUR_CLIENT_SECRET",
+    "account_id": "100012345"
+  }'</span></code></pre></div>
+  <div class="tw"><table><thead><tr><th>Field</th><th>Required</th><th>Notes</th></tr></thead><tbody>
+    <tr><td><code>grant_type</code></td><td>Yes</td><td>Always <code>client_credentials</code>.</td></tr>
+    <tr><td><code>client_id</code>, <code>client_secret</code></td><td>Yes</td><td>From the API integration.</td></tr>
+    <tr><td><code>account_id</code></td><td>No</td><td>The business unit MID. If omitted, the token applies to the unit that created the integration.</td></tr>
+    <tr><td><code>scope</code></td><td>No</td><td>Space-separated permissions. If omitted, the integration's configured scopes apply.</td></tr></tbody></table></div>
+  <p>The response contains the token and the base URLs to use:</p>
+  <div class="cb"><div class="bar"><span>JSON</span><button type="button" class="copy">Copy</button></div><pre><code>{
+  <span class="t-fn">"access_token"</span>: <span class="t-str">"eyJhbGciOi..."</span>,
+  <span class="t-fn">"token_type"</span>: <span class="t-str">"Bearer"</span>,
+  <span class="t-fn">"expires_in"</span>: <span class="t-num">1080</span>,
+  <span class="t-fn">"scope"</span>: <span class="t-str">"(scopes granted to the package)"</span>,
+  <span class="t-fn">"soap_instance_url"</span>: <span class="t-str">"https://YOUR_SUBDOMAIN.soap.marketingcloudapis.com/"</span>,
+  <span class="t-fn">"rest_instance_url"</span>: <span class="t-str">"https://YOUR_SUBDOMAIN.rest.marketingcloudapis.com/"</span>
+}</code></pre></div>
+  <ul>
+    <li>The token lasts about 20 minutes. <code>expires_in</code> shows 1080 seconds (18 minutes), and Salesforce recommends refreshing 2 minutes early.</li>
+    <li>Reuse the token for many calls. Requesting one per call is inefficient and can cause throttling.</li>
+    <li>Keep the client secret on a server. Never put it in browser code or a mobile app.</li>
+  </ul>
+  <p class="src">Source: <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/access-token-s2s.html">Get an access token (server-to-server)</a></p>
+
+  <h3 id="rest-endpoint">Endpoint, headers and body</h3>
+  <div class="tw"><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody>
+    <tr><td>Method and URL</td><td><code>POST {rest_instance_url}messaging/v1/messageDefinitionSends/key:{External Key}/send</code></td></tr>
+    <tr><td>Header</td><td><code>Authorization: Bearer {access_token}</code></td></tr>
+    <tr><td>Header</td><td><code>Content-Type: application/json</code></td></tr>
+    <tr><td><code>To.Address</code></td><td>Recipient email address</td></tr>
+    <tr><td><code>To.SubscriberKey</code></td><td>Recipient's subscriber key</td></tr>
+    <tr><td><code>To.ContactAttributes.SubscriberAttributes</code></td><td>Name and value pairs for personalization. The REST equivalent of the <code>Attributes</code> array.</td></tr>
+    <tr><td><code>OPTIONS.RequestType</code></td><td><code>SYNC</code> or <code>ASYNC</code></td></tr></tbody></table></div>
+  <p>The key in the URL is the same External Key you use as <code>CustomerKey</code> in SOAP.</p>
+  <h4>JSON request body</h4>
+  <div class="cb"><div class="bar"><span>JSON</span><button type="button" class="copy">Copy</button></div><pre><code>{
+  <span class="t-fn">"To"</span>: {
+    <span class="t-fn">"Address"</span>: <span class="t-str">"rohan.iyer@example.com"</span>,
+    <span class="t-fn">"SubscriberKey"</span>: <span class="t-str">"RI-20417"</span>,
+    <span class="t-fn">"ContactAttributes"</span>: {
+      <span class="t-fn">"SubscriberAttributes"</span>: {
+        <span class="t-fn">"Recipient_FirstName"</span>: <span class="t-str">"Rohan"</span>,
+        <span class="t-fn">"Recipient_LastName"</span>: <span class="t-str">"Iyer"</span>,
+        <span class="t-fn">"Medical_Specialty"</span>: <span class="t-str">"Neurology"</span>,
+        <span class="t-fn">"Hospital_Name"</span>: <span class="t-str">"Riverside Medical Centre"</span>
+      }
+    }
+  },
+  <span class="t-fn">"OPTIONS"</span>: {
+    <span class="t-fn">"RequestType"</span>: <span class="t-str">"SYNC"</span>
+  }
+}</code></pre></div>
+  <h4>Complete request</h4>
+  <div class="cb"><div class="bar"><span>Shell</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-kw">curl</span> <span class="t-kw">-X</span> POST <span class="t-str">"https://YOUR_SUBDOMAIN.rest.marketingcloudapis.com/messaging/v1/messageDefinitionSends/key:TSD_HCP_Webinar_Confirm/send"</span> \
+  <span class="t-kw">-H</span> <span class="t-str">"Authorization: Bearer YOUR_ACCESS_TOKEN"</span> \
+  <span class="t-kw">-H</span> <span class="t-str">"Content-Type: application/json"</span> \
+  <span class="t-kw">-d</span> <span class="t-str">'{
+    "To": {
+      "Address": "rohan.iyer@example.com",
+      "SubscriberKey": "RI-20417",
+      "ContactAttributes": {
+        "SubscriberAttributes": {
+          "Recipient_FirstName": "Rohan",
+          "Recipient_LastName": "Iyer",
+          "Medical_Specialty": "Neurology",
+          "Hospital_Name": "Riverside Medical Centre"
+        }
+      }
+    },
+    "OPTIONS": { "RequestType": "SYNC" }
+  }'</span></code></pre></div>
+  <h4>Same call from Node.js</h4>
+  <div class="cb"><div class="bar"><span>JavaScript</span><button type="button" class="copy">Copy</button></div><pre><code><span class="t-cm">// Node.js 18+ (built-in fetch). Run on a server, never in browser code.</span>
+<span class="t-kw">const</span> AUTH = <span class="t-str">"https://YOUR_SUBDOMAIN.auth.marketingcloudapis.com"</span>;
+<span class="t-kw">const</span> KEY  = <span class="t-str">"TSD_HCP_Webinar_Confirm"</span>;
+
+<span class="t-kw">async</span> <span class="t-kw">function</span> <span class="t-fn">getToken</span>() {
+  <span class="t-kw">const</span> res = <span class="t-kw">await</span> <span class="t-fn">fetch</span>(<span class="t-str">`${AUTH}/v2/token`</span>, {
+    method: <span class="t-str">"POST"</span>,
+    headers: { <span class="t-str">"Content-Type"</span>: <span class="t-str">"application/json"</span> },
+    body: JSON.<span class="t-fn">stringify</span>({
+      grant_type: <span class="t-str">"client_credentials"</span>,
+      client_id: process.env.SFMC_CLIENT_ID,
+      client_secret: process.env.SFMC_CLIENT_SECRET,
+      account_id: process.env.SFMC_MID
+    })
+  });
+  <span class="t-kw">if</span> (!res.ok) <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-fn">Error</span>(<span class="t-str">`Token request failed: ${res.status}`</span>);
+  <span class="t-kw">return</span> res.<span class="t-fn">json</span>();            <span class="t-cm">// { access_token, rest_instance_url, expires_in, ... }</span>
+}
+
+<span class="t-kw">async</span> <span class="t-kw">function</span> <span class="t-fn">sendTriggered</span>(person) {
+  <span class="t-kw">const</span> { access_token, rest_instance_url } = <span class="t-kw">await</span> <span class="t-fn">getToken</span>();
+  <span class="t-kw">const</span> url = <span class="t-str">`${rest_instance_url}messaging/v1/messageDefinitionSends/key:${KEY}/send`</span>;
+  <span class="t-kw">const</span> res = <span class="t-kw">await</span> <span class="t-fn">fetch</span>(url, {
+    method: <span class="t-str">"POST"</span>,
+    headers: {
+      Authorization: <span class="t-str">`Bearer ${access_token}`</span>,
+      <span class="t-str">"Content-Type"</span>: <span class="t-str">"application/json"</span>
+    },
+    body: JSON.<span class="t-fn">stringify</span>({
+      To: {
+        Address: person.email,
+        SubscriberKey: person.key,
+        ContactAttributes: { SubscriberAttributes: person.attributes }
+      },
+      OPTIONS: { RequestType: <span class="t-str">"SYNC"</span> }
+    })
+  });
+  <span class="t-kw">const</span> body = <span class="t-kw">await</span> res.<span class="t-fn">json</span>();
+  <span class="t-kw">if</span> (!res.ok) <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-fn">Error</span>(<span class="t-str">`Send failed: ${res.status} ${JSON.stringify(body)}`</span>);
+  <span class="t-kw">return</span> body;                  <span class="t-cm">// log the whole response</span>
+}
+
+<span class="t-fn">sendTriggered</span>({
+  email: <span class="t-str">"rohan.iyer@example.com"</span>,
+  key: <span class="t-str">"RI-20417"</span>,
+  attributes: {
+    Recipient_FirstName: <span class="t-str">"Rohan"</span>,
+    Recipient_LastName: <span class="t-str">"Iyer"</span>,
+    Medical_Specialty: <span class="t-str">"Neurology"</span>,
+    Hospital_Name: <span class="t-str">"Riverside Medical Centre"</span>
+  }
+}).<span class="t-fn">then</span>(console.log).<span class="t-fn">catch</span>(console.error);</code></pre></div>
+  <p class="src">Source: <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/messageDefinitionSends.html">messageDefinitionSends reference</a></p>
+
+  <h3 id="rest-response">API responses</h3>
+  <p>A successful call returns a request ID, an error code of <code>0</code> and a per-recipient response. The shape below is illustrative. Field names can differ between versions, so always log the entire response body and check it against the reference.</p>
+  <div class="cb"><div class="bar"><span>JSON</span><button type="button" class="copy">Copy</button></div><pre><code>{
+  <span class="t-fn">"requestId"</span>: <span class="t-str">"a1b2c3d4-0000-0000-0000-example"</span>,
+  <span class="t-fn">"errorcode"</span>: <span class="t-num">0</span>,
+  <span class="t-fn">"responses"</span>: [
+    {
+      <span class="t-fn">"recipientSendId"</span>: <span class="t-str">"e5f6a7b8-0000-0000-0000-example"</span>,
+      <span class="t-fn">"hasErrors"</span>: <span class="t-kw">false</span>,
+      <span class="t-fn">"messageKey"</span>: <span class="t-str">"TSD_HCP_Webinar_Confirm"</span>
+    }
+  ]
+}</code></pre></div>
+
+  <h3 id="rest-sync">Synchronous and asynchronous requests</h3>
+  <div class="tw"><table><thead><tr><th></th><th>Synchronous (<code>SYNC</code>)</th><th>Asynchronous (<code>ASYNC</code>)</th></tr></thead><tbody>
+    <tr><td>Behaviour</td><td>The call waits and returns the outcome of validating the request.</td><td>The call returns immediately with a queued response.</td></tr>
+    <tr><td>Validation errors</td><td>Returned to the caller</td><td>Not reported to the caller</td></tr>
+    <tr><td>Use when</td><td>You need to know straight away that the request was accepted</td><td>You send large volumes and can tolerate no immediate feedback</td></tr></tbody></table></div>
+  <p>The SOAP route has the same split. <code>InvokeCreate()</code> is an ordinary SOAP Create call that returns its result to your code. The separate SOAP asynchronous API returns an immediate response and supports a <code>CorrelationID</code> for tracking.</p>
+
+  <h3 id="rest-vs-soap">SOAP API compared with REST API</h3>
+  <div class="tw"><table><thead><tr><th></th><th>SOAP (AMPscript or direct)</th><th>REST</th></tr></thead><tbody>
+    <tr><td>Where it runs</td><td>Inside Marketing Cloud with AMPscript, or externally over HTTPS</td><td>External systems</td></tr>
+    <tr><td>Authentication</td><td>None inside AMPscript. OAuth token for external SOAP calls</td><td>OAuth 2.0 bearer token</td></tr>
+    <tr><td>Payload</td><td>XML, or AMPscript objects</td><td>JSON</td></tr>
+    <tr><td>Recipients per call</td><td>A <code>Subscribers</code> array</td><td>One <code>To</code> recipient per request</td></tr>
+    <tr><td>Personalization</td><td><code>Attributes</code> array of Name and Value</td><td><code>SubscriberAttributes</code> object</td></tr>
+    <tr><td>Definition reference</td><td><code>TriggeredSendDefinition.CustomerKey</code></td><td><code>key:{External Key}</code> in the URL</td></tr>
+    <tr><td>Best for</td><td>CloudPages and anything built in Marketing Cloud</td><td>Websites, apps and middleware</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <h2 id="diagrams"><span class="n">7</span>Diagrams and execution flow</h2>
+
+  <h3 id="diag-hierarchy">Diagram 1: Object hierarchy</h3>
+  <p>How the objects nest. Read it from the top: the Triggered Send holds a definition and an array of Subscribers; each Subscriber holds an array of Attributes.</p>
+  <div class="legend"><span>Object</span><span class="l-cont">Array property</span><span class="l-arr">Function that connects them</span></div>
+  <div class="diagram" role="img" aria-label="Object hierarchy: TriggeredSend contains TriggeredSendDefinition and a Subscribers array; each Subscriber contains an Attributes array of Attribute objects."><svg viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--line-strong)"/></marker></defs><rect class="hi" x="300" y="20" width="300" height="96" rx="9"/><text x="450" y="44" font-size="14" text-anchor="middle" class="t-b">TriggeredSend</text><text x="450" y="62" font-size="11" text-anchor="middle" class="sub mono">CreateObject("TriggeredSend")</text><text x="450" y="84" font-size="12" text-anchor="middle">TriggeredSendDefinition: object property</text><text x="450" y="102" font-size="12" text-anchor="middle">Subscribers: array property</text><rect class="nd" x="10" y="210" width="300" height="96" rx="9"/><text x="160" y="234" font-size="14" text-anchor="middle" class="t-b">TriggeredSendDefinition</text><text x="160" y="252" font-size="10.5" text-anchor="middle" class="sub mono">CreateObject("TriggeredSendDefinition")</text><text x="160" y="278" font-size="11" text-anchor="middle" class="mono">CustomerKey = "TSD_HCP_Webinar_Confirm"</text><path class="arr" d="M380 116 L380 150 L160 150 L160 210" marker-end="url(#ah1)"/><text x="170" y="143" font-size="12.5" text-anchor="start" class="lab">SetObjectProperty</text><path class="arr" d="M520 116 L520 150 L615 150 L615 170" marker-end="url(#ah1)"/><text x="625" y="143" font-size="12.5" text-anchor="start" class="lab">AddObjectArrayItem</text><rect class="cont" x="340" y="170" width="550" height="412" rx="12"/><text x="356" y="192" font-size="12.5" text-anchor="start" class="t-b">Subscribers (array property)</text><rect class="nd" x="360" y="206" width="510" height="356" rx="9"/><text x="375" y="230" font-size="14" text-anchor="start" class="t-b">Subscriber</text><text x="375" y="248" font-size="11" text-anchor="start" class="sub mono">CreateObject("Subscriber")</text><text x="375" y="272" font-size="11.5" text-anchor="start" class="mono">EmailAddress = meera.kulkarni@example.com</text><text x="375" y="290" font-size="11.5" text-anchor="start" class="mono">SubscriberKey = meera.kulkarni@example.com</text><rect class="cont" x="378" y="304" width="474" height="242" rx="10"/><text x="392" y="326" font-size="12.5" text-anchor="start" class="t-b">Attributes (array property)</text><text x="838" y="326" font-size="11.5" text-anchor="end" class="sub">added with AddObjectArrayItem</text><rect class="nd" x="394" y="340" width="215" height="88" rx="9"/><text x="406" y="362" font-size="13" text-anchor="start" class="t-b">Attribute</text><text x="406" y="382" font-size="10" text-anchor="start" class="sub mono">CreateObject("Attribute")</text><text x="406" y="401" font-size="11" text-anchor="start" class="mono">Name = Recipient_FirstName</text><text x="406" y="417" font-size="11" text-anchor="start" class="mono">Value = Meera</text><rect class="nd" x="621" y="340" width="215" height="88" rx="9"/><text x="633" y="362" font-size="13" text-anchor="start" class="t-b">Attribute</text><text x="633" y="382" font-size="10" text-anchor="start" class="sub mono">CreateObject("Attribute")</text><text x="633" y="401" font-size="11" text-anchor="start" class="mono">Name = Recipient_LastName</text><text x="633" y="417" font-size="11" text-anchor="start" class="mono">Value = Kulkarni</text><rect class="nd" x="394" y="440" width="215" height="88" rx="9"/><text x="406" y="462" font-size="13" text-anchor="start" class="t-b">Attribute</text><text x="406" y="482" font-size="10" text-anchor="start" class="sub mono">CreateObject("Attribute")</text><text x="406" y="501" font-size="11" text-anchor="start" class="mono">Name = Medical_Specialty</text><text x="406" y="517" font-size="11" text-anchor="start" class="mono">Value = Cardiology</text><rect class="nd" x="621" y="440" width="215" height="88" rx="9"/><text x="633" y="462" font-size="13" text-anchor="start" class="t-b">Attribute</text><text x="633" y="482" font-size="10" text-anchor="start" class="sub mono">CreateObject("Attribute")</text><text x="633" y="501" font-size="11" text-anchor="start" class="mono">Name = Hospital_Name</text><text x="633" y="517" font-size="11" text-anchor="start" class="mono">Value = Lakeside General</text><rect class="nd" x="10" y="350" width="300" height="170" rx="9"/><text x="24" y="374" font-size="13" text-anchor="start" class="t-b">How to read this</text><text x="24" y="396.0" font-size="12" text-anchor="start">Solid boxes are objects made</text><text x="24" y="411.5" font-size="12" text-anchor="start">with CreateObject().</text><text x="24" y="427.0" font-size="12" text-anchor="start"></text><text x="24" y="442.5" font-size="12" text-anchor="start">Dashed frames are array properties.</text><text x="24" y="458.0" font-size="12" text-anchor="start">Items go in with AddObjectArrayItem().</text><text x="24" y="473.5" font-size="12" text-anchor="start"></text><text x="24" y="489.0" font-size="12" text-anchor="start">Every other field is a single value</text><text x="24" y="504.5" font-size="12" text-anchor="start">set with SetObjectProperty().</text></svg></div>
+  <div class="tw"><table><thead><tr><th>Parent</th><th>Property</th><th>Kind</th><th>Set with</th></tr></thead><tbody>
+    <tr><td><code>TriggeredSend</code></td><td><code>TriggeredSendDefinition</code></td><td>Object property</td><td><code>SetObjectProperty</code></td></tr>
+    <tr><td><code>TriggeredSendDefinition</code></td><td><code>CustomerKey</code></td><td>Value property</td><td><code>SetObjectProperty</code></td></tr>
+    <tr><td><code>TriggeredSend</code></td><td><code>Subscribers</code></td><td>Array property</td><td><code>AddObjectArrayItem</code></td></tr>
+    <tr><td><code>Subscriber</code></td><td><code>EmailAddress</code>, <code>SubscriberKey</code></td><td>Value properties</td><td><code>SetObjectProperty</code></td></tr>
+    <tr><td><code>Subscriber</code></td><td><code>Attributes</code></td><td>Array property</td><td><code>AddObjectArrayItem</code></td></tr>
+    <tr><td><code>Attribute</code></td><td><code>Name</code>, <code>Value</code></td><td>Value properties</td><td><code>SetObjectProperty</code></td></tr></tbody></table></div>
+
+  <h3 id="diag-flow">Diagram 2: Complete execution flow</h3>
+  <p>From the form submission to the delivered email, including the decision points and the error paths.</p>
+  <div class="legend"><span>Step in your code</span><span class="l-hi">The API call</span><span class="l-ok">Success path</span><span class="l-er">Error path</span></div>
+  <div class="diagram" role="img" aria-label="Execution flow from form submission through validation, object creation, InvokeCreate, Marketing Cloud validation, email sending and response handling."><svg viewBox="0 0 900 1265" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--line-strong)"/></marker></defs><rect class="nd" x="311.4" y="15" width="313.2" height="56" rx="9"/><text x="468" y="40" text-anchor="middle" font-size="12.5" class="t-b">Visitor submits the form</text><text x="468" y="57" text-anchor="middle" font-size="12.5">name, email, specialty and hospital fields</text><path class="arr" d="M468 71 L468 101" marker-end="url(#ah2)"/><rect class="nd" x="291.6" y="101" width="352.8" height="56" rx="9"/><text x="468" y="126" text-anchor="middle" font-size="12.5" class="t-b">STEP 1  Read the form values</text><text x="468" y="143" text-anchor="middle" font-size="12.5">Trim() each value, set @tsKey and @subscriberKey</text><path class="arr" d="M468 157 L468 187" marker-end="url(#ah2)"/><polygon class="nd" points="468,187 648.0,232.0 468,277 288.0,232.0"/><text x="468" y="228.0" text-anchor="middle" font-size="12.5">submitted = "yes" and</text><text x="468" y="245.0" text-anchor="middle" font-size="12.5">IsEmailAddress(@recipientEmail)?</text><text class="lab" x="478" y="297" text-anchor="start">Yes</text><path class="arr" d="M468 277 L468 307" marker-end="url(#ah2)"/><rect class="nd" x="314.7" y="307" width="306.6" height="56" rx="9"/><text x="468" y="332" text-anchor="middle" font-size="12.5" class="t-b">STEP 2-3  Create the request objects</text><text x="468" y="349" text-anchor="middle" font-size="12.5">TriggeredSend and TriggeredSendDefinition</text><path class="arr" d="M468 363 L468 393" marker-end="url(#ah2)"/><rect class="nd" x="268.0" y="393" width="400.0" height="56" rx="9"/><text x="468" y="418" text-anchor="middle" font-size="12.5" class="t-b">STEP 4-5  Link the definition</text><text x="468" y="435" text-anchor="middle" font-size="12.5">Set CustomerKey, then set TriggeredSendDefinition on the request</text><path class="arr" d="M468 449 L468 479" marker-end="url(#ah2)"/><rect class="nd" x="337.8" y="479" width="260.4" height="56" rx="9"/><text x="468" y="504" text-anchor="middle" font-size="12.5" class="t-b">STEP 6-7  Create the Subscriber</text><text x="468" y="521" text-anchor="middle" font-size="12.5">Set EmailAddress and SubscriberKey</text><path class="arr" d="M468 535 L468 565" marker-end="url(#ah2)"/><rect class="nd" x="275.1" y="565" width="385.8" height="73" rx="9"/><text x="468" y="590" text-anchor="middle" font-size="12.5" class="t-b">STEP 8-9  For each custom attribute (4 times)</text><text x="468" y="607" text-anchor="middle" font-size="12.5">CreateObject("Attribute"), set Name and Value,</text><text x="468" y="624" text-anchor="middle" font-size="12.5">AddObjectArrayItem(@recipient, "Attributes", @attrib)</text><path class="arr" d="M468 638 L468 668" marker-end="url(#ah2)"/><rect class="nd" x="268.0" y="668" width="400.0" height="56" rx="9"/><text x="468" y="693" text-anchor="middle" font-size="12.5" class="t-b">STEP 10  Add the Subscriber to the request</text><text x="468" y="710" text-anchor="middle" font-size="12.5">AddObjectArrayItem(@tsRequest, "Subscribers", @recipient)</text><path class="arr" d="M468 724 L468 754" marker-end="url(#ah2)"/><rect class="hi" x="271.8" y="754" width="392.4" height="56" rx="9"/><text x="468" y="779" text-anchor="middle" font-size="12.5" class="t-b">STEP 11  Execute the request</text><text x="468" y="796" text-anchor="middle" font-size="12.5">InvokeCreate(@tsRequest, @sendMessage, @sendErrorCode)</text><path class="arr" d="M468 810 L468 860" marker-end="url(#ah2)"/><line x1="20" y1="835" x2="880" y2="835" class="arr dash" style="stroke-width:1.2"/><text x="880" y="828" text-anchor="end" class="sub" font-size="12" style="font-weight:600">Marketing Cloud takes over</text><text x="20" y="828" class="sub" font-size="12" style="font-weight:600">Your CloudPage code above</text><polygon class="nd" points="468,860 668.0,916.0 468,972 268.0,916.0"/><text x="468" y="903.5" text-anchor="middle" font-size="12.5">Marketing Cloud validates:</text><text x="468" y="920.5" text-anchor="middle" font-size="12.5">definition found and Running,</text><text x="468" y="937.5" text-anchor="middle" font-size="12.5">subscriber valid?</text><text class="lab" x="478" y="992" text-anchor="start">Yes</text><path class="arr" d="M468 972 L468 1002" marker-end="url(#ah2)"/><rect class="ok" x="334.5" y="1002" width="267.0" height="56" rx="9"/><text x="468" y="1027" text-anchor="middle" font-size="12.5" class="t-b">Returns "OK" to your code</text><text x="468" y="1044" text-anchor="middle" font-size="12.5">Request accepted, not yet delivered</text><path class="arr" d="M468 1058 L468 1088" marker-end="url(#ah2)"/><rect class="ok" x="348.0" y="1088" width="240.0" height="56" rx="9"/><text x="468" y="1113" text-anchor="middle" font-size="12.5" class="t-b">STEP 12  @sendResult == "OK"</text><text x="468" y="1130" text-anchor="middle" font-size="12.5">Show the confirmation message</text><rect class="er" x="15.0" y="196" width="230.0" height="73" rx="9"/><text x="130" y="221" text-anchor="middle" font-size="12.5" class="t-b">Not valid</text><text x="130" y="238" text-anchor="middle" font-size="12.5">Show "enter a valid email</text><text x="130" y="255" text-anchor="middle" font-size="12.5">address" and stop</text><path class="arr" d="M288 232 L245 232" marker-end="url(#ah2)"/><text class="lab" x="266" y="224" text-anchor="middle">No</text><rect class="er" x="15.0" y="880" width="230.0" height="73" rx="9"/><text x="130" y="905" text-anchor="middle" font-size="12.5" class="t-b">Error returned</text><text x="130" y="922" text-anchor="middle" font-size="12.5">@sendResult is not "OK"</text><text x="130" y="939" text-anchor="middle" font-size="12.5">@sendMessage, @sendErrorCode</text><path class="arr" d="M278 916 L245 916" marker-end="url(#ah2)"/><text class="lab" x="261" y="908" text-anchor="middle">No</text><path class="arr" d="M130 953 L130 1000" marker-end="url(#ah2)"/><rect class="er" x="15.0" y="1000" width="230.0" height="90" rx="9"/><text x="130" y="1025" text-anchor="middle" font-size="12.5" class="t-b">STEP 12  Handle the error</text><text x="130" y="1042" text-anchor="middle" font-size="12.5">Log to a Data Extension,</text><text x="130" y="1059" text-anchor="middle" font-size="12.5">show a friendly message</text><text x="130" y="1076" text-anchor="middle" font-size="12.5">(or RaiseError in email jobs)</text><text x="790" y="985" text-anchor="middle" class="sub" font-size="12" style="font-weight:600">Continues in Marketing Cloud</text><rect class="nd" x="690.0" y="1002" width="200.0" height="56" rx="9"/><text x="790" y="1027" text-anchor="middle" font-size="12.5" class="t-b">Email is built</text><text x="790" y="1044" text-anchor="middle" font-size="12.5">with the Attributes you sent</text><path class="arr dash" d="M601.5 1030 L690 1030" marker-end="url(#ah2)"/><path class="arr" d="M790 1058 L790 1090" marker-end="url(#ah2)"/><rect class="nd" x="690.0" y="1090" width="200.0" height="73" rx="9"/><text x="790" y="1115" text-anchor="middle" font-size="12.5" class="t-b">Queued by priority,</text><text x="790" y="1132" text-anchor="middle" font-size="12.5">then sent to the</text><text x="790" y="1149" text-anchor="middle" font-size="12.5">mailbox provider</text><path class="arr" d="M790 1161 L790 1193" marker-end="url(#ah2)"/><rect class="nd" x="690.0" y="1193" width="200.0" height="56" rx="9"/><text x="790" y="1218" text-anchor="middle" font-size="12.5" class="t-b">Outcome is tracked</text><text x="790" y="1235" text-anchor="middle" font-size="12.5">sent, bounce, open, click</text></svg></div>
+</section>
+
+<section>
+  <h2 id="references"><span class="n">8</span>Salesforce references</h2>
+  <p>These pages were used to verify functions, syntax, properties, object structures and API behaviour. Documentation changes over time, so check the current page when something does not behave as described.</p>
+  <h3>Objects</h3>
+  <ul>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/subscriber.html">Subscriber object</a></li>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/triggeredsend.html">TriggeredSend object</a></li>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/triggeredsenddefinition.html">TriggeredSendDefinition object</a></li>
+  </ul>
+  <h3>AMPscript functions</h3>
+  <ul>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud-ampscript/references/mc-ampscript-api/mc-ampscript-reference-api.html">AMPscript API functions (index)</a></li>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud-ampscript/references/mc-ampscript-api/mc-ampscript-reference-api-create-object.html">CreateObject</a></li>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud-ampscript/references/mc-ampscript-api/mc-ampscript-reference-api-set-object-property.html">SetObjectProperty</a></li>
+    <li><a href="https://developer.salesforce.com/docs/atlas.en-us.mc-programmatic-content.meta/mc-programmatic-content/addobjectarrayitem.htm">AddObjectArrayItem</a></li>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud-ampscript/references/mc-ampscript-api/mc-ampscript-reference-api-invoke-create.html">InvokeCreate</a></li>
+    <li><a href="https://developer.salesforce.com/docs/atlas.en-us.mc-programmatic-content.meta/mc-programmatic-content/invokeupdate.htm">InvokeUpdate</a></li>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud-ampscript/references/mc-ampscript-api/mc-ampscript-reference-api-invoke-perform.html">InvokePerform</a></li>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/raiseerror.html">RaiseError</a></li>
+  </ul>
+  <h3>Triggered sends and errors</h3>
+  <ul>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/triggered_email_scenario_guide_for_developers.html">Triggered Email scenario guide for developers</a></li>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/creating_a_triggered_email_campaign_workflow">Creating a triggered email campaign workflow (SOAP)</a></li>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/creating_a_triggered_send_definition.html">Creating a Triggered Send Definition</a></li>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/18999.html">Triggered email error codes</a></li>
+    <li><a href="https://help.salesforce.com/s/articleView?id=mktg.mc_es_triggered_emails.htm&language=en_US&type=5">Triggered Emails in Email Studio</a></li>
+    <li><a href="https://help.salesforce.com/s/articleView?language=en_US&id=mktg.mc_es_create_triggered_email_interaction.htm&type=5">Create a Triggered Email Message Interaction</a></li>
+    <li><a href="https://help.salesforce.com/s/articleView?id=sf.mc_co_create_triggered_send_data_extension.htm&language=en_US&type=5">Create a Triggered Send Data Extension</a></li>
+    <li><a href="https://trailhead.salesforce.com/content/learn/modules/marketing-cloud-send-methods-quick-look/choose-your-send-method">Trailhead: Choose Your Send Method</a></li>
+  </ul>
+  <h3>REST</h3>
+  <ul>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/access-token-s2s.html">Get an access token (server-to-server)</a></li>
+    <li><a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/messageDefinitionSends.html">messageDefinitionSends</a></li>
+  </ul>
+</section>
+<footer>For reference and learning purposes only. Not an approved or client-consented implementation. All sample names, addresses and keys are fictional, and any resemblance to other work is coincidental. This handbook is not an official Salesforce document. Test every send in a non-production business unit first.</footer>
+</main></div>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.rail a'));
+  var map={};links.forEach(function(a){var id=a.getAttribute('href').slice(1);(map[id]=map[id]||[]).push(a)});
+  var heads=[].slice.call(document.querySelectorAll('main h2[id],main h3[id],main h4[id]'));
+  function spy(){
+    var cur=null,y=window.scrollY+120;
+    heads.forEach(function(h){if(h.getBoundingClientRect().top+window.scrollY<=y)cur=h.id});
+    links.forEach(function(a){a.classList.remove('on')});
+    if(cur&&map[cur])map[cur].forEach(function(a){a.classList.add('on');
+      var r=a.closest('.rail');if(r&&r.scrollHeight>r.clientHeight&&r.offsetParent&&!r.closest('.mtoc')){var t=a.offsetTop-r.clientHeight/2;r.scrollTop=t}});
+  }
+  var tick=false;window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(function(){tick=false;spy()})}},{passive:true});spy();
+  document.querySelectorAll('.mtoc a').forEach(function(a){a.addEventListener('click',function(){document.querySelector('.mtoc').open=false})});
+  document.querySelectorAll('.cb .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var pre=b.closest('.cb').querySelector('pre'),txt=pre.innerText;
+      function done(ok){b.textContent=ok?'Copied':'Press Ctrl+C';setTimeout(function(){b.textContent='Copy'},1600)}
+      function fallback(){var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r);done(false)}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){done(true)},fallback)}else{fallback()}
+    });
+  });
+})();
+</script>
+</body>
+</html>
