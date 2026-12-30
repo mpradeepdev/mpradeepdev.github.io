@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triggered Sends Quick Reference | M Pradeep</title>
+<meta name="description" content="A short quick-reference for SFMC Triggered Sends using AMPscript and the SOAP API: only the essentials, with a link to the full handbook.">
+<style>
+
+/* Layout: sticky contents rail on the left, one reading column on the right; reference-manual feel with code as the visual centre. */
+:root{
+  --bg:#f5f7fb;--surface:#ffffff;--surface-2:#eaf0f8;--text:#152133;--muted:#55647a;--line:#d8e0eb;--line-strong:#8fa0b6;
+  --accent:#0a62c4;--accent-ink:#ffffff;--accent-soft:#e1eefc;
+  --code-bg:#0e1a2b;--code-text:#e5ecf6;--code-line:#22344f;
+  --c-kw:#7cc4ff;--c-str:#a6e3a1;--c-var:#ffd27d;--c-fn:#d7aaff;--c-cm:#8097b1;--c-num:#ff9f84;--c-tag:#ff8fa3;
+  --note:#0a62c4;--note-bg:#e4effc;--warn:#8a5200;--warn-bg:#fff1d6;--bad:#b0251d;--bad-bg:#fde9e7;--good:#1a6a3a;--good-bg:#e0f3e7;--fix:#6538b0;--fix-bg:#eee7fb;
+  --svg-node:#ffffff;--svg-node-line:#7f93ad;--svg-hi:#e1eefc;--svg-ok:#e0f3e7;--svg-bad:#fde9e7;--svg-band:#eef3fa;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-head:'Space Grotesk','Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1422;--surface:#111e30;--surface-2:#182a43;--text:#e3eaf4;--muted:#9bacc3;--line:#243752;--line-strong:#5a7192;
+  --accent:#62b3ff;--accent-ink:#06182c;--accent-soft:#12304f;
+  --code-bg:#070f1b;--code-line:#1b2d46;
+  --note:#6db8ff;--note-bg:#112b49;--warn:#ffc15a;--warn-bg:#3a2a0b;--bad:#ff8f86;--bad-bg:#3d1613;--good:#74d79b;--good-bg:#0f3321;--fix:#c3a3ff;--fix-bg:#2a1c48;
+  --svg-node:#142439;--svg-node-line:#5a7192;--svg-hi:#12304f;--svg-ok:#0f3321;--svg-bad:#3d1613;--svg-band:#0f1c2e;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1422;--surface:#111e30;--surface-2:#182a43;--text:#e3eaf4;--muted:#9bacc3;--line:#243752;--line-strong:#5a7192;
+  --accent:#62b3ff;--accent-ink:#06182c;--accent-soft:#12304f;
+  --code-bg:#070f1b;--code-line:#1b2d46;
+  --note:#6db8ff;--note-bg:#112b49;--warn:#ffc15a;--warn-bg:#3a2a0b;--bad:#ff8f86;--bad-bg:#3d1613;--good:#74d79b;--good-bg:#0f3321;--fix:#c3a3ff;--fix-bg:#2a1c48;
+  --svg-node:#142439;--svg-node-line:#5a7192;--svg-hi:#12304f;--svg-ok:#0f3321;--svg-bad:#3d1613;--svg-band:#0f1c2e;
+  color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{background:var(--bg);color:var(--text);font:400 15.5px/1.65 var(--font-body);padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:48px;padding-block:28px 80px}
+/* contents rail */
+.rail{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:6px;font-size:13.5px}
+.rail .brand{font:600 12px/1.3 var(--font-head);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.rail ol,.rail ul{list-style:none;margin:0;padding:0}
+.rail a{display:block;color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.4}
+.rail a:hover{color:var(--text)}
+.rail a.on{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.rail .l2 a{padding-left:22px;font-size:12.5px}
+.rail .l3 a{padding-left:34px;font-size:12px;opacity:.9}
+.rail .l1>a{font-weight:600;color:var(--text)}
+.rail .l1>a.on{color:var(--accent)}
+.mtoc{display:none;margin:0 0 20px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.mtoc summary{cursor:pointer;padding:12px 14px;font-weight:600}
+.mtoc .rail{position:static;max-height:60vh;padding:0 10px 12px}
+/* header */
+.top{padding:6px 0 26px;border-bottom:1px solid var(--line);margin-bottom:34px}
+.kicker{font:600 12px/1 var(--font-head);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:700 clamp(30px,4.4vw,46px)/1.1 var(--font-head);letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.lead{font-size:17.5px;color:var(--muted);max-width:62ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.meta b{color:var(--text);font-weight:600}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:22px}
+.glance div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px}
+.glance b{display:block;font:600 12px/1.2 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+/* type */
+section{margin:0 0 56px}
+h2{font:700 clamp(24px,3vw,31px)/1.2 var(--font-head);letter-spacing:-.015em;margin:0 0 6px;padding-top:6px;text-wrap:balance;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+h2 .n{font:600 13px/1 var(--font-mono);color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:5px 8px}
+h3{font:600 20px/1.3 var(--font-head);margin:36px 0 8px;text-wrap:balance}
+h4{font:600 15px/1.4 var(--font-body);margin:22px 0 6px}
+p{margin:0 0 14px;max-width:78ch}
+ul,ol{margin:0 0 16px;padding-left:22px;max-width:78ch}
+li{margin:4px 0}
+.src{font-size:12.5px;color:var(--muted);margin:0 0 18px}
+.src a{color:var(--muted)}
+code{font:500 .88em/1.4 var(--font-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+pre code{background:none;border:0;padding:0;font-size:inherit;overflow-wrap:normal}
+/* code blocks */
+.cb{position:relative;margin:14px 0 20px;border-radius:10px;background:var(--code-bg);border:1px solid var(--code-line);overflow:hidden}
+.cb .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 8px 7px 14px;border-bottom:1px solid var(--code-line);font:500 11.5px/1 var(--font-mono);color:#9db2cc;letter-spacing:.04em;text-transform:uppercase}
+.cb button{font:600 11.5px/1 var(--font-body);color:#cfe0f5;background:#1b2d46;border:1px solid #2c4468;border-radius:6px;padding:6px 10px;cursor:pointer}
+.cb button:hover{background:#25406a}
+.cb pre{margin:0;padding:14px 16px;overflow-x:auto;color:var(--code-text);font:400 13px/1.62 var(--font-mono);tab-size:2}
+.t-kw{color:var(--c-kw);font-weight:600}.t-str{color:var(--c-str)}.t-var{color:var(--c-var)}.t-fn{color:var(--c-fn)}.t-cm{color:var(--c-cm);font-style:italic}.t-num{color:var(--c-num)}.t-tag{color:var(--c-tag)}
+/* tables */
+.tw{overflow-x:auto;margin:14px 0 22px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:600 12px/1.3 var(--font-head);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+td p{margin:0 0 6px}
+.tag{display:inline-block;font:600 11px/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:4px 7px;white-space:nowrap}
+.tag.req{background:var(--accent);color:var(--accent-ink)}
+.tag.opt{border:1px solid var(--line-strong);color:var(--muted)}
+/* callouts */
+.co{margin:16px 0 20px;padding:12px 16px 12px 16px;border-radius:10px;border:1px solid transparent;max-width:80ch}
+.co>b:first-child{display:block;font:700 11.5px/1 var(--font-head);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.co p:last-child,.co ul:last-child{margin-bottom:0}
+.co.note{background:var(--note-bg);color:var(--text);border-color:color-mix(in srgb,var(--note) 35%,transparent)}.co.note>b:first-child{color:var(--note)}
+.co.warn{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}.co.warn>b:first-child{color:var(--warn)}
+.co.bad{background:var(--bad-bg);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}.co.bad>b:first-child{color:var(--bad)}
+.co.good{background:var(--good-bg);border-color:color-mix(in srgb,var(--good) 35%,transparent)}.co.good>b:first-child{color:var(--good)}
+.co.fix{background:var(--fix-bg);border-color:color-mix(in srgb,var(--fix) 35%,transparent)}.co.fix>b:first-child{color:var(--fix)}
+/* misc blocks */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:14px 0 20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h4{margin:0 0 6px}
+.card p,.card ul{margin-bottom:0;font-size:14px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0 20px;max-width:none}
+.steps>li{counter-increment:s;position:relative;padding:2px 0 14px 46px;margin:0;border-left:0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 13px/30px var(--font-head);text-align:center}
+.steps>li::after{content:"";position:absolute;left:14px;top:34px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li>b{display:block;margin-bottom:2px}
+details.lb{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:10px 0}
+details.lb>summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details.lb>summary::before{content:"+";font:600 16px/1 var(--font-mono);color:var(--accent);width:16px}
+details.lb[open]>summary::before{content:"\2212"}
+details.lb>summary::-webkit-details-marker{display:none}
+details.lb .tw{margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+.diagram{margin:16px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow-x:auto;padding:10px}
+.diagram svg{display:block;min-width:680px;width:100%;height:auto;font-family:var(--font-body)}
+.diagram text{fill:var(--text)}
+.diagram .mono{font-family:var(--font-mono)}
+.diagram .sub{fill:var(--muted)}
+.diagram .nd{fill:var(--svg-node);stroke:var(--svg-node-line);stroke-width:1.4}
+.diagram .hi{fill:var(--svg-hi);stroke:var(--accent)}
+.diagram .ok{fill:var(--svg-ok);stroke:var(--good)}
+.diagram .er{fill:var(--svg-bad);stroke:var(--bad)}
+.diagram .band{fill:var(--svg-band);stroke:var(--line)}
+.diagram .arr{fill:none;stroke:var(--line-strong);stroke-width:1.8}
+.diagram .arr.dash{stroke-dasharray:6 5}
+.diagram .cont{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:7 5}
+.diagram .lab{font-size:12px;font-weight:600}
+.diagram .t-b{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:0 0 18px}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--svg-node-line);background:var(--svg-node)}
+.legend .l-arr::before{border:0;border-top:2px solid var(--line-strong);border-radius:0;height:0;vertical-align:3px;background:none}
+.legend .l-cont::before{border:1.5px dashed var(--accent);background:none}
+.legend .l-hi::before{border-color:var(--accent);background:var(--svg-hi)}
+.legend .l-ok::before{border-color:var(--good);background:var(--svg-ok)}
+.legend .l-er::before{border-color:var(--bad);background:var(--svg-bad)}
+footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:13px}
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .shell>.rail{display:none}
+  .mtoc{display:block}
+}
+@media (max-width:520px){body{font-size:15px}.cb pre{font-size:12px}h3{font-size:18px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+body{margin:0}
+.backbar{max-width:1240px;margin:0 auto;padding:16px 0 0}
+.backbar a{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--font-body);color:var(--muted);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 14px}
+.backbar a:hover{color:var(--accent);border-color:var(--accent)}
+
+
+.wrap{max-width:900px;margin:0 auto;padding-block:20px 70px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.jump a{display:block;font:600 12.5px/1 var(--font-body);color:var(--text);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 13px}
+.jump a:hover{color:var(--accent);border-color:var(--accent)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:16px 0 8px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 12px 12px;font-size:13.5px;margin:0;line-height:1.45}
+.flow li::before{content:counter(f);display:inline-block;font:700 12px/22px var(--font-head);width:22px;height:22px;text-align:center;border-radius:50%;background:var(--accent);color:var(--accent-ink);margin-bottom:6px}
+.flow li b{display:block;font:600 14px/1.3 var(--font-head);margin-bottom:2px}
+.flow li.sf{background:var(--accent-soft);border-color:var(--accent)}
+.flow li.end{background:var(--good-bg);border-color:var(--good)}
+@media (min-width:860px){.flow{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}.flow li{padding:12px 10px;font-size:13px}.flow li:not(:last-child)::after{content:"\2192";position:absolute;right:-11px;top:50%;transform:translateY(-50%);width:10px;font:700 14px/1 var(--font-head);color:var(--line-strong);z-index:2;background:var(--bg)}}
+.rules{list-style:none;padding:0;margin:14px 0 20px;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.rules li{margin:0;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:14px}
+.rules li b{display:block;font:600 13.5px/1.3 var(--font-head);margin-bottom:2px}
+.cta{margin:34px 0 0;border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:22px 22px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
+.cta h2{font:700 22px/1.25 var(--font-head);margin:0 0 4px;padding:0;display:block}
+.cta p{margin:0;color:var(--muted);max-width:56ch}
+.cta a.go{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font:700 15px/1 var(--font-head);padding:14px 20px;border-radius:10px;white-space:nowrap}
+.cta a.go:hover{filter:brightness(1.08)}
+.backbar{display:flex;flex-wrap:wrap;gap:10px}
+.backbar a.pri{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.backbar a.pri:hover{color:var(--accent-ink);filter:brightness(1.08)}
+.tw table{min-width:520px}
+section{margin:0 0 44px}
+
+</style>
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="backbar" style="max-width:900px"><a href="index.html#documentation">&larr; Back to portfolio</a><a class="pri" href="triggered-send-handbook.html">Full handbook &rarr;</a></div>
+<div class="wrap">
+<header class="top">
+  <p class="kicker">Quick reference</p>
+  <h1>Triggered Sends: what you need to know</h1>
+  <p class="lead">The essentials of sending a Triggered Send from AMPscript with the SOAP API, on one short page. For the full explanation, use the detailed handbook linked at the end.</p>
+  <ul class="meta"><li><b>Main focus:</b> AMPscript + SOAP API</li><li><b>Also:</b> REST in brief</li><li><b>Reading time:</b> about 6 minutes</li></ul>
+  <ul class="jump" aria-label="Jump to">
+    <li><a href="#what">What it is</a></li><li><a href="#flow">How it works</a></li><li><a href="#setup">Setup</a></li><li><a href="#objects">Objects</a></li><li><a href="#functions">Functions</a></li><li><a href="#code">Code</a></li><li><a href="#errors">Errors</a></li><li><a href="#rest">REST</a></li><li><a href="#rules">Rules</a></li><li><a href="#more">Full handbook</a></li>
+  </ul>
+</header>
+
+<div class="co bad"><b>Disclaimer</b><p>This document is shared <b>for reference and learning purposes only</b>. It is not an approved, endorsed or client-consented implementation. All names, data, keys, scenarios and examples are illustrative samples, and any resemblance to any other person, organization, project or work is purely coincidental.</p></div>
+
+<section>
+  <h2 id="what"><span class="n">1</span>What it is</h2>
+  <p>A <b>Triggered Send</b> is a single email sent to one person because of something they (or a system) did, such as submitting a form or placing an order. You set up the email and its rules <b>once</b> in a <b>Triggered Send Definition</b>. After that, any code that knows the definition's <b>External Key</b> can send it and pass the recipient's details.</p>
+  <div class="cols">
+    <div class="card"><h4>Use it for</h4><ul><li>Form or registration confirmations</li><li>Order and account notifications</li><li>One-to-one emails started by an event</li></ul></div>
+    <div class="card"><h4>Use something else for</h4><ul><li>Newsletters to a chosen audience (Email Studio, Automation Studio)</li><li>Multi-step journeys (Journey Builder)</li><li>Critical one-to-one messages such as password resets (Transactional Messaging API)</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2 id="flow"><span class="n">2</span>How it works</h2>
+  <ol class="flow">
+    <li><b>Trigger</b>A visitor submits a form on your CloudPage.</li>
+    <li><b>Build request</b>AMPscript creates the objects and sets their values.</li>
+    <li><b>Send</b>InvokeCreate() calls the SOAP API.</li>
+    <li class="sf"><b>Marketing Cloud checks</b>Key exists, definition running, subscriber valid.</li>
+    <li class="sf"><b>Email built</b>Attributes fill the personalization, then it is sent.</li>
+    <li class="end"><b>Result</b>Your code reads the status. "OK" means accepted.</li>
+  </ol>
+  <div class="co warn"><b>Remember</b><p><code>"OK"</code> means Marketing Cloud <b>accepted</b> the request. It does not mean the email was delivered.</p></div>
+</section>
+
+<section>
+  <h2 id="setup"><span class="n">3</span>Set up first, then code</h2>
+  <p>Do these in Marketing Cloud <b>before</b> running any code.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Setting</th><th>Status</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>Email in Content Builder</td><td><span class="tag req">Mandatory</span></td><td>Create it first.</td></tr>
+      <tr><td>Send Classification</td><td><span class="tag req">Mandatory</span></td><td>Gives the sender profile and delivery profile.</td></tr>
+      <tr><td>Name</td><td><span class="tag req">Mandatory</span></td><td>Internal label only.</td></tr>
+      <tr><td>External Key</td><td><span class="tag req">Mandatory</span></td><td>This is the <code>CustomerKey</code> your code sends.</td></tr>
+      <tr><td>Start the definition (Running)</td><td><span class="tag req">Mandatory</span></td><td>A definition that is not running cannot send.</td></tr>
+      <tr><td>Attributes the email uses</td><td><span class="tag req">If personalized</span></td><td>Names in code must match your profile attributes or data extension columns exactly.</td></tr>
+      <tr><td>Description, profile overrides, list, Triggered Send Data Extension, suppression, send options</td><td><span class="tag opt">Optional</span></td><td>Add only when you need them.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">Details: <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/creating_a_triggered_send_definition.html">Creating a Triggered Send Definition</a> · <a href="https://help.salesforce.com/s/articleView?id=mktg.mc_es_triggered_emails.htm&amp;language=en_US&amp;type=5">Triggered Emails in Email Studio</a></p>
+</section>
+
+<section>
+  <h2 id="objects"><span class="n">4</span>The four objects</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Object</th><th>What it is</th><th>Properties you set</th></tr></thead>
+    <tbody>
+      <tr><td><code>TriggeredSend</code></td><td>The request itself. It is what you send.</td><td><code>TriggeredSendDefinition</code> (object), <code>Subscribers</code> (array)</td></tr>
+      <tr><td><code>TriggeredSendDefinition</code></td><td>Points to your saved configuration.</td><td><code>CustomerKey</code> (the External Key)</td></tr>
+      <tr><td><code>Subscriber</code></td><td>The recipient.</td><td><code>EmailAddress</code>, <code>SubscriberKey</code>, <code>Attributes</code> (array)</td></tr>
+      <tr><td><code>Attribute</code></td><td>One custom name and value pair.</td><td><code>Name</code>, <code>Value</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div class="card"><h4>One value or one object</h4><p>Use <code>SetObjectProperty()</code>. Example: <code>EmailAddress</code>, <code>CustomerKey</code>, or the <code>TriggeredSendDefinition</code> object.</p></div>
+    <div class="card"><h4>A list of objects</h4><p>Use <code>AddObjectArrayItem()</code>. Example: <code>Attributes</code> on a Subscriber and <code>Subscribers</code> on a TriggeredSend.</p></div>
+  </div>
+  <div class="co note"><b>Standard versus custom</b><p><code>EmailAddress</code> and <code>SubscriberKey</code> are standard Subscriber properties. Everything you want to personalize with goes in as an <code>Attribute</code> object in the <code>Attributes</code> array.</p></div>
+  <div class="co note"><b>Lifecycle</b><p>Objects from <code>CreateObject()</code> exist only in memory while your AMPscript runs, and are used for one invoke call. Nothing reaches Marketing Cloud until <code>InvokeCreate()</code> runs. Create a <b>new</b> Attribute object for each attribute, and finish a child object before adding it to its parent.</p></div>
+  <p class="src">Source: <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/subscriber.html">Subscriber object</a> · <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/triggeredsend.html">TriggeredSend object</a></p>
+</section>
+
+<section>
+  <h2 id="functions"><span class="n">5</span>Functions cheat sheet</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Function</th><th>Syntax</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td><code>CreateObject</code></td><td><code>CreateObject("Name")</code></td><td>Make an empty API object in memory.</td></tr>
+      <tr><td><code>SetObjectProperty</code></td><td><code>SetObjectProperty(obj, "Property", value)</code></td><td>Set one property or nested object.</td></tr>
+      <tr><td><code>AddObjectArrayItem</code></td><td><code>AddObjectArrayItem(obj, "ArrayName", item)</code></td><td>Append an object to an array.</td></tr>
+      <tr><td><code>InvokeCreate</code></td><td><code>InvokeCreate(obj, @msg, @code)</code></td><td>Runs the SOAP Create. For a TriggeredSend it fires the email. Returns <code>"OK"</code> when accepted.</td></tr>
+      <tr><td><code>InvokeUpdate</code></td><td><code>InvokeUpdate(obj, @msg, @code)</code></td><td>Runs a SOAP Update, such as setting a definition's <code>TriggeredSendStatus</code> to <code>Active</code> (Running).</td></tr>
+      <tr><td><code>InvokePerform</code></td><td><code>InvokePerform(obj, "Method", @msg, @code)</code></td><td>Runs a SOAP Perform action. Rarely needed for sending.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">Source: <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud-ampscript/references/mc-ampscript-api/mc-ampscript-reference-api-invoke-create.html">InvokeCreate</a> · <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud-ampscript/references/mc-ampscript-api/mc-ampscript-reference-api.html">All AMPscript API functions</a></p>
+</section>
+
+<section>
+  <h2 id="code"><span class="n">6</span>The code, in short</h2>
+  <p>Numbers in the comments match the 12 steps: initialize, create objects, set the key, link the definition, create the Subscriber, add attributes, add the Subscriber to the send, execute, check the result.</p>
+  <div class="cb"><div class="bar"><span>AMPscript</span><button class="copy" type="button">Copy</button></div><pre><code><span class="t-tag">%%[</span>
+<span class="t-cm">/* 1. Initialize subscriber details */</span>
+<span class="t-kw">VAR</span> <span class="t-var">@tsKey</span>, <span class="t-var">@email</span>, <span class="t-var">@subKey</span>, <span class="t-var">@first</span>, <span class="t-var">@last</span>, <span class="t-var">@specialty</span>, <span class="t-var">@org</span>
+<span class="t-kw">VAR</span> <span class="t-var">@ts</span>, <span class="t-var">@def</span>, <span class="t-var">@sub</span>, <span class="t-var">@attr</span>, <span class="t-var">@result</span>, <span class="t-var">@msg</span>, <span class="t-var">@code</span>
+
+<span class="t-kw">SET</span> <span class="t-var">@tsKey</span>     = <span class="t-str">"TSD_HCP_Webinar_Confirm"</span>   <span class="t-cm">/* External Key of the definition */</span>
+<span class="t-kw">SET</span> <span class="t-var">@email</span>     = <span class="t-fn">Trim</span>(<span class="t-fn">RequestParameter</span>(<span class="t-str">"emailId"</span>))
+<span class="t-kw">SET</span> <span class="t-var">@subKey</span>    = <span class="t-var">@email</span>                      <span class="t-cm">/* or your own Subscriber/Contact Key */</span>
+<span class="t-kw">SET</span> <span class="t-var">@first</span>     = <span class="t-fn">Trim</span>(<span class="t-fn">RequestParameter</span>(<span class="t-str">"givenName"</span>))
+<span class="t-kw">SET</span> <span class="t-var">@last</span>      = <span class="t-fn">Trim</span>(<span class="t-fn">RequestParameter</span>(<span class="t-str">"familyName"</span>))
+<span class="t-kw">SET</span> <span class="t-var">@specialty</span> = <span class="t-fn">Trim</span>(<span class="t-fn">RequestParameter</span>(<span class="t-str">"specialtyArea"</span>))
+<span class="t-kw">SET</span> <span class="t-var">@org</span>       = <span class="t-fn">Trim</span>(<span class="t-fn">RequestParameter</span>(<span class="t-str">"organization"</span>))
+
+<span class="t-kw">IF</span> <span class="t-kw">NOT</span> <span class="t-fn">Empty</span>(<span class="t-var">@email</span>) <span class="t-kw">AND</span> <span class="t-fn">IsEmailAddress</span>(<span class="t-var">@email</span>) <span class="t-kw">THEN</span>
+
+  <span class="t-kw">SET</span> <span class="t-var">@ts</span>  = <span class="t-fn">CreateObject</span>(<span class="t-str">"TriggeredSend"</span>)                       <span class="t-cm">/* 2 */</span>
+  <span class="t-kw">SET</span> <span class="t-var">@def</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"TriggeredSendDefinition"</span>)             <span class="t-cm">/* 3 */</span>
+  <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@def</span>, <span class="t-str">"CustomerKey"</span>, <span class="t-var">@tsKey</span>)                 <span class="t-cm">/* 4 */</span>
+  <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@ts</span>, <span class="t-str">"TriggeredSendDefinition"</span>, <span class="t-var">@def</span>)        <span class="t-cm">/* 5 */</span>
+
+  <span class="t-kw">SET</span> <span class="t-var">@sub</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Subscriber"</span>)                          <span class="t-cm">/* 6 */</span>
+  <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@sub</span>, <span class="t-str">"EmailAddress"</span>, <span class="t-var">@email</span>)                <span class="t-cm">/* 7 */</span>
+  <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@sub</span>, <span class="t-str">"SubscriberKey"</span>, <span class="t-var">@subKey</span>)
+
+  <span class="t-kw">SET</span> <span class="t-var">@attr</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Attribute"</span>)                          <span class="t-cm">/* 8 + 9 */</span>
+  <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attr</span>, <span class="t-str">"Name"</span>, <span class="t-str">"Recipient_FirstName"</span>)
+  <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attr</span>, <span class="t-str">"Value"</span>, <span class="t-var">@first</span>)
+  <span class="t-fn">AddObjectArrayItem</span>(<span class="t-var">@sub</span>, <span class="t-str">"Attributes"</span>, <span class="t-var">@attr</span>)
+
+  <span class="t-kw">SET</span> <span class="t-var">@attr</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Attribute"</span>)
+  <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attr</span>, <span class="t-str">"Name"</span>, <span class="t-str">"Recipient_LastName"</span>)
+  <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attr</span>, <span class="t-str">"Value"</span>, <span class="t-var">@last</span>)
+  <span class="t-fn">AddObjectArrayItem</span>(<span class="t-var">@sub</span>, <span class="t-str">"Attributes"</span>, <span class="t-var">@attr</span>)
+
+  <span class="t-kw">SET</span> <span class="t-var">@attr</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Attribute"</span>)
+  <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attr</span>, <span class="t-str">"Name"</span>, <span class="t-str">"Medical_Specialty"</span>)
+  <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attr</span>, <span class="t-str">"Value"</span>, <span class="t-var">@specialty</span>)
+  <span class="t-fn">AddObjectArrayItem</span>(<span class="t-var">@sub</span>, <span class="t-str">"Attributes"</span>, <span class="t-var">@attr</span>)
+
+  <span class="t-kw">SET</span> <span class="t-var">@attr</span> = <span class="t-fn">CreateObject</span>(<span class="t-str">"Attribute"</span>)
+  <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attr</span>, <span class="t-str">"Name"</span>, <span class="t-str">"Hospital_Name"</span>)
+  <span class="t-fn">SetObjectProperty</span>(<span class="t-var">@attr</span>, <span class="t-str">"Value"</span>, <span class="t-var">@org</span>)
+  <span class="t-fn">AddObjectArrayItem</span>(<span class="t-var">@sub</span>, <span class="t-str">"Attributes"</span>, <span class="t-var">@attr</span>)
+
+  <span class="t-fn">AddObjectArrayItem</span>(<span class="t-var">@ts</span>, <span class="t-str">"Subscribers"</span>, <span class="t-var">@sub</span>)                   <span class="t-cm">/* 10 */</span>
+
+  <span class="t-kw">SET</span> <span class="t-var">@result</span> = <span class="t-fn">InvokeCreate</span>(<span class="t-var">@ts</span>, <span class="t-var">@msg</span>, <span class="t-var">@code</span>)                   <span class="t-cm">/* 11 */</span>
+
+  <span class="t-kw">IF</span> <span class="t-var">@result</span> == <span class="t-str">"OK"</span> <span class="t-kw">THEN</span>                                        <span class="t-cm">/* 12 */</span>
+    <span class="t-cm">/* accepted, NOT necessarily delivered */</span>
+  <span class="t-kw">ELSE</span>
+    <span class="t-cm">/* log @result, @msg and @code, then show a friendly message */</span>
+  <span class="t-kw">ENDIF</span>
+<span class="t-kw">ENDIF</span>
+<span class="t-tag">]%%</span></code></pre></div>
+  <div class="co warn"><b>Before you use it</b><p>Replace the sample External Key and attribute names with your own. Test with an address you own, in a non-production business unit first.</p></div>
+</section>
+
+<section>
+  <h2 id="errors"><span class="n">7</span>Common errors and fixes</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Problem</th><th>Usual cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Invalid External Key</td><td>Typo, or wrong business unit</td><td>Copy the key from Interactions, Triggered Emails. Run in the same business unit.</td></tr>
+      <tr><td>Definition not running</td><td>Never started, or paused for editing</td><td>Start it. After editing, publish and restart.</td></tr>
+      <tr><td>Missing or invalid Subscriber Key or email</td><td>Blank form field or wrong field name</td><td>Validate with <code>Empty()</code> and <code>IsEmailAddress()</code> before the call.</td></tr>
+      <tr><td>Attributes blank in the email</td><td>Attribute <code>Name</code> does not match</td><td>Match profile attribute or data extension column names exactly.</td></tr>
+      <tr><td>Wrong object or array structure</td><td>Wrong array name, or Subscriber added before it was finished</td><td>Attributes into Subscriber, Subscriber into <code>Subscribers</code>, definition on the TriggeredSend.</td></tr>
+      <tr><td><code>InvokeCreate</code> not "OK"</td><td>Any of the above</td><td>Read <code>@msg</code> and <code>@code</code>, then look the code up in Salesforce's error codes.</td></tr>
+      <tr><td>"OK" but no email</td><td>Unsubscribed or suppressed address, paused definition, priority delay, email build error, bounce or spam</td><td>Check subscriber status, suppression, tracking and the send log. Do not override opt-outs.</td></tr>
+      <tr><td>401 on REST</td><td>Expired or missing token</td><td>Request a new token. Tokens last about 20 minutes.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">Reference: <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/18999.html">Triggered email error codes</a></p>
+</section>
+
+<section>
+  <h2 id="rest"><span class="n">8</span>REST in brief</h2>
+  <p>The REST API starts the same definition from an external system, using JSON and OAuth instead of AMPscript. Get a token first (server-to-server, <code>client_credentials</code>), then call:</p>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Token</td><td><code>POST https://{subdomain}.auth.marketingcloudapis.com/v2/token</code></td></tr>
+      <tr><td>Send</td><td><code>POST {rest_instance_url}messaging/v1/messageDefinitionSends/key:{ExternalKey}/send</code></td></tr>
+      <tr><td>Headers</td><td><code>Authorization: Bearer {access_token}</code> and <code>Content-Type: application/json</code></td></tr>
+      <tr><td><code>SYNC</code> or <code>ASYNC</code></td><td>SYNC returns validation errors to the caller. ASYNC returns immediately and does not report validation errors.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cb"><div class="bar"><span>JSON request body</span><button class="copy" type="button">Copy</button></div><pre><code>{
+  <span class="t-var">"To"</span>: {
+    <span class="t-var">"Address"</span>: <span class="t-str">"rohan.iyer@example.com"</span>,
+    <span class="t-var">"SubscriberKey"</span>: <span class="t-str">"RI-20417"</span>,
+    <span class="t-var">"ContactAttributes"</span>: {
+      <span class="t-var">"SubscriberAttributes"</span>: {
+        <span class="t-var">"Recipient_FirstName"</span>: <span class="t-str">"Rohan"</span>,
+        <span class="t-var">"Recipient_LastName"</span>: <span class="t-str">"Iyer"</span>,
+        <span class="t-var">"Medical_Specialty"</span>: <span class="t-str">"Neurology"</span>,
+        <span class="t-var">"Hospital_Name"</span>: <span class="t-str">"Riverside Medical Centre"</span>
+      }
+    }
+  },
+  <span class="t-var">"OPTIONS"</span>: { <span class="t-var">"RequestType"</span>: <span class="t-str">"SYNC"</span> }
+}</code></pre></div>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>SOAP with AMPscript</th><th>REST</th></tr></thead>
+    <tbody>
+      <tr><td>Runs from</td><td>Inside Marketing Cloud (CloudPage, email)</td><td>Any external system or server</td></tr>
+      <tr><td>Authentication</td><td>Handled for you inside AMPscript</td><td>OAuth access token</td></tr>
+      <tr><td>Format</td><td>Objects and arrays</td><td>JSON</td></tr>
+      <tr><td>Attributes</td><td><code>Attributes</code> array</td><td><code>SubscriberAttributes</code></td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">Source: <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/access-token-s2s.html">Get an access token</a> · <a href="https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/messageDefinitionSends.html">messageDefinitionSends</a></p>
+</section>
+
+<section>
+  <h2 id="rules"><span class="n">9</span>Ten rules to remember</h2>
+  <ul class="rules">
+    <li><b>1. Set up before you code</b>Email, Send Classification and External Key come first.</li>
+    <li><b>2. Start the definition</b>A definition that is not Running cannot send.</li>
+    <li><b>3. Match the key exactly</b><code>CustomerKey</code> must equal the External Key, in the same business unit.</li>
+    <li><b>4. Match attribute names exactly</b>Names must equal your profile attributes or data extension columns.</li>
+    <li><b>5. New Attribute object each time</b>Create one per attribute, then add it to <code>Attributes</code>.</li>
+    <li><b>6. Finish before you add</b>Complete the Subscriber before adding it to <code>Subscribers</code>.</li>
+    <li><b>7. Right function, right job</b><code>SetObjectProperty</code> for values and objects, <code>AddObjectArrayItem</code> for arrays.</li>
+    <li><b>8. Validate input</b>Check the email with <code>Empty()</code> and <code>IsEmailAddress()</code>.</li>
+    <li><b>9. Check the result</b>Read the status, <code>@msg</code> and <code>@code</code> after <code>InvokeCreate()</code>.</li>
+    <li><b>10. "OK" is not delivered</b>Check tracking, suppression and the send log to confirm delivery.</li>
+  </ul>
+</section>
+
+<div class="cta" id="more">
+  <div>
+    <h2>Need more detail?</h2>
+    <p>The full handbook explains every concept and function, the complete configuration steps, a line-by-line code walkthrough, full troubleshooting, REST in depth and both diagrams.</p>
+  </div>
+  <a class="go" href="triggered-send-handbook.html">For detailed information, click here &rarr;</a>
+</div>
+
+<footer style="margin-top:34px">For reference and learning purposes only. Not an approved or client-consented implementation. All sample names, addresses and keys are fictional, and any resemblance to other work is coincidental. This page is not an official Salesforce document. Test every send in a non-production business unit first.</footer>
+</div>
+<script>
+(function(){
+  document.querySelectorAll('.cb .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var pre=b.closest('.cb').querySelector('pre'),txt=pre.innerText;
+      function done(ok){b.textContent=ok?'Copied':'Press Ctrl+C';setTimeout(function(){b.textContent='Copy'},1600)}
+      function fallback(){var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r);done(false)}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){done(true)},fallback)}else{fallback()}
+    });
+  });
+})();
+</script>
+</body>
+</html>
